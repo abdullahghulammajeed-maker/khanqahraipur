@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">خانقاہ رائے پور | تحقیقی مجلہ، تراجم اور اسانید</title>
+  <meta name="description" content="خانقاہ رائے پور، حضرت مولانا شاہ عبد القادر رائے پوری اور حضرت شاہ عبد الجلیل رائے پوری کی حیات، خدمات، اسانید اور تاریخی دستاویزات کا جامع تحقیقی مرکز۔" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- Firebase Compat SDK for Cloud Sync (Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            indigoDeep: '#231F36',
+            indigoSoft: '#2E2947',
+            ivory: '#FAF8F3',
+            cream: '#F3EFE6',
+            lavenderMuted: '#B8B5C8',
+            goldAntique: '#C4A962',
+            emeraldDeep: '#1B4332',
+          },
+          fontFamily: {
+            amiri: ['Amiri', 'serif'],
+            urdu: ['Noto Nastaliq Urdu', 'Amiri', 'serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-main: #FAF8F3;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F3EFE6;
+      --text-main: #231F36;
+      --text-muted: rgba(35, 31, 54, 0.72);
+      --border-soft: rgba(35, 31, 54, 0.12);
+    }
+    body.theme-sepia {
+      --bg-main: #F4ECD8;
+      --bg-card: #FBF6EA;
+      --bg-soft: #EAE0C8;
+      --text-main: #3B2F2F;
+      --text-muted: rgba(59, 47, 47, 0.78);
+      --border-soft: rgba(59, 47, 47, 0.16);
+    }
+    body.theme-dark {
+      --bg-main: #151320;
+      --bg-card: #1F1B2E;
+      --bg-soft: #28233B;
+      --text-main: #F5F2EA;
+      --text-muted: rgba(245, 242, 234, 0.75);
+      --border-soft: rgba(196, 169, 98, 0.22);
+    }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Noto Nastaliq Urdu', 'Tajawal', sans-serif;
+      line-height: 2;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html[lang="ar"] body, html[lang="en"] body {
+      font-family: 'Tajawal', sans-serif;
+      line-height: 1.8;
+    }
+    .surface-card {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .surface-soft {
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .text-muted-dyn { color: var(--text-muted); }
+    .rahimia-bg {
+      background-color: #231F36;
+      background-image:
+        radial-gradient(rgba(184, 181, 200, 0.22) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(196, 169, 98, 0.14) 1px, transparent 1px);
+      background-size: 64px 64px, 42px 42px;
+      background-position: 0 0, 20px 26px;
+    }
+    #reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #C4A962, #1B4332, #C4A962);
+      z-index: 60;
+      transition: width 0.12s linear;
+    }
+    .page-view { display: none; animation: fadeIn 0.3s ease; }
+    .page-view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tree-line { width: 2px; height: 26px; background: linear-gradient(to bottom, #C4A962, #1B4332); margin: 0 auto; }
+    .pulse-glow { animation: pulseGlow 2.4s infinite ease-in-out; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(196, 169, 98, 0.35); }
+      50% { box-shadow: 0 0 18px 4px rgba(196, 169, 98, 0.55); }
+    }
+    #toast { transition: transform 0.3s ease, opacity 0.3s ease; }
+    .admin-tab-btn.active {
+      background-color: #231F36;
+      color: #C4A962;
+      border-color: #C4A962;
+    }
+    .admin-pane { display: none; }
+    .admin-pane.active { display: block; animation: fadeIn 0.25s ease; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #111 !important; padding: 24px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Reading Progress Bar -->
+  <div id="reading-progress"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="rahimia-bg text-ivory sticky top-0 z-40 border-b border-white/10 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+
+        <!-- Brand -->
+        <div class="flex items-center justify-between gap-3">
+          <button onclick="navigate('home')" class="flex items-center gap-2.5 text-start focus:outline-none group min-w-0 shrink-0">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-goldAntique/80 bg-white/5 flex items-center justify-center overflow-hidden shrink-0 shadow">
+              <img id="site-logo-img" src="logo.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';" />
+              <div id="logo-fallback" style="display:none;" class="w-full h-full items-center justify-center">
+                <svg viewBox="0 0 48 48" class="w-7 h-7 sm:w-8 sm:h-8 text-goldAntique" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="24" cy="24" r="20" stroke-opacity="0.6"/>
+                  <path d="M24 8 L28 20 L40 24 L28 28 L24 40 L20 28 L8 24 L20 20 Z" fill="rgba(196,169,98,0.22)"/>
+                  <circle cx="24" cy="24" r="4" fill="currentColor"/>
+                </svg>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div id="brand-name" class="font-amiri text-xl sm:text-2xl font-bold leading-tight text-ivory group-hover:text-goldAntique transition whitespace-nowrap">خانقاہ رائے پور</div>
+              <div id="brand-sub" class="font-tajawal text-[9px] sm:text-[10px] tracking-[0.18em] text-lavenderMuted uppercase whitespace-nowrap">KHANQAH RAIPUR</div>
+            </div>
+          </button>
+
+          <!-- Mobile Quick Controls -->
+          <div class="flex items-center gap-1 lg:hidden font-tajawal shrink-0">
+            <button onclick="openGlobalSearch()" class="w-8 h-8 rounded-lg bg-white/10 border border-white/15 text-xs flex items-center justify-center">🔍</button>
+            <button onclick="cycleTheme()" class="w-8 h-8 rounded-lg bg-white/10 border border-white/15 text-xs flex items-center justify-center" id="theme-btn-m">☀️</button>
+            <button onclick="toggleAmbience()" id="audio-btn-mobile" class="w-8 h-8 rounded-lg bg-white/10 border border-goldAntique/40 text-goldAntique text-xs flex items-center justify-center">
+              <span id="audio-icon-m">🔇</span><span id="audio-label-m" class="sr-only">Play</span>
+            </button>
+            <button onclick="openAuthModal()" id="auth-btn-mobile" class="px-2.5 h-8 rounded-lg bg-goldAntique/20 border border-goldAntique/40 text-[11px] font-bold text-goldAntique whitespace-nowrap">داخلہ</button>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+          <button data-nav="home" onclick="navigate('home')" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition"></button>
+          <button data-nav="biographies" onclick="navigate('biographies')" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition"></button>
+          <button data-nav="research" onclick="navigate('research')" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition"></button>
+          <button data-nav="chains" onclick="navigate('chains')" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition"></button>
+          <button data-nav="library" onclick="navigate('library')" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition"></button>
+          <button data-nav="gallery" onclick="navigate('gallery')" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition"></button>
+          <button data-nav="bookmarks" onclick="navigate('bookmarks')" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition"></button>
+          <button data-nav="sources" onclick="navigate('sources')" class="nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition"></button>
+          <button data-nav="admin" id="nav-admin" onclick="navigate('admin')" class="hidden nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-goldAntique/20 text-goldAntique border border-goldAntique/40 transition"></button>
+        </nav>
+
+        <!-- Desktop Controls -->
+        <div class="hidden lg:flex items-center gap-2 shrink-0 font-tajawal">
+          <button onclick="openGlobalSearch()" title="بحث شامل في كل الموقع" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs transition">🔍</button>
+          <button onclick="cycleTheme()" id="theme-btn-d" title="الوضع الليلي / العاجي / الكلاسيكي" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs transition">☀️</button>
+          <button onclick="toggleAmbience()" id="audio-btn-desktop" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-goldAntique/40 text-goldAntique text-xs font-bold flex items-center gap-1.5 transition">
+            <span id="audio-icon-d">🔇</span>
+            <span id="audio-label-d">تشغيل الصوت</span>
+          </button>
+          <div class="flex bg-white/10 p-1 rounded-xl gap-1">
+            <button onclick="setLang('ur')" data-lang="ur" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">اردو</button>
+            <button onclick="setLang('ar')" data-lang="ar" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">العربية</button>
+            <button onclick="setLang('en')" data-lang="en" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">EN</button>
+          </div>
+          <button onclick="openAuthModal()" id="auth-btn-desktop" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-ivory transition">دخول</button>
+        </div>
+      </div>
+
+      <!-- Mobile Language Bar -->
+      <div class="flex lg:hidden items-center justify-center gap-1.5 mt-2 pt-2 border-t border-white/10 font-tajawal">
+        <button onclick="setLang('ur')" data-lang="ur" class="lang-btn px-3 py-1 rounded-lg text-xs font-bold transition">اردو</button>
+        <button onclick="setLang('ar')" data-lang="ar" class="lang-btn px-3 py-1 rounded-lg text-xs font-bold transition">العربية</button>
+        <button onclick="setLang('en')" data-lang="en" class="lang-btn px-3 py-1 rounded-lg text-xs font-bold transition">English</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- VIEW: HOME -->
+    <section id="view-home" class="page-view active space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-8 rahimia-bg rounded-3xl p-6 sm:p-10 text-ivory border border-goldAntique/25 shadow-lg flex flex-col justify-between">
+          <div class="space-y-4">
+            <div id="hero-badge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-goldAntique/40 text-goldAntique text-xs font-tajawal font-bold"></div>
+            <h1 id="hero-title" class="font-amiri text-3xl sm:text-5xl font-bold leading-snug text-ivory"></h1>
+            <p id="hero-desc" class="text-lavenderMuted text-sm sm:text-base max-w-2xl"></p>
+          </div>
+          <div class="mt-8 flex flex-wrap items-center gap-3 font-tajawal">
+            <button onclick="navigate('research')" id="hero-btn-1" class="px-5 py-3 rounded-2xl bg-goldAntique text-indigoDeep font-bold text-sm hover:brightness-105 transition shadow"></button>
+            <button onclick="navigate('chains')" id="hero-btn-2" class="px-5 py-3 rounded-2xl bg-white/10 text-ivory font-medium text-sm hover:bg-white/15 border border-white/15 transition"></button>
+            <button onclick="toggleAmbience()" id="hero-audio-btn" class="px-4 py-3 rounded-2xl bg-emeraldDeep/80 hover:bg-emeraldDeep text-ivory text-xs sm:text-sm font-bold border border-goldAntique/40 transition flex items-center gap-2">
+              <span>🎧</span><span id="hero-audio-label">تشغيل / إيقاف الصوت</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Highlight -->
+        <div class="lg:col-span-4 surface-soft rounded-3xl p-6 border shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4 font-tajawal">
+              <span id="daily-tag" class="text-xs font-bold text-muted-dyn"></span>
+              <span id="daily-hijri" class="px-2.5 py-0.5 rounded-full bg-indigoDeep text-ivory text-[11px] font-bold">1448 هـ</span>
+            </div>
+            <div class="rahimia-bg rounded-2xl p-5 text-ivory border border-goldAntique/30">
+              <div class="font-amiri text-goldAntique text-lg mb-2 border-b border-white/10 pb-2" id="daily-brand">خانقاہ رائے پور</div>
+              <p id="daily-quote" class="text-sm sm:text-base leading-relaxed text-ivory/95"></p>
+              <div id="daily-source" class="mt-4 pt-2 border-t border-white/10 text-xs text-goldAntique font-tajawal"></div>
+            </div>
+          </div>
+          <div class="mt-4 flex gap-2 font-tajawal">
+            <button onclick="shareDailyHighlight()" class="flex-1 py-2.5 rounded-xl bg-emeraldDeep text-ivory font-bold text-xs hover:opacity-95 transition">↗ مشاركة اليوم</button>
+            <button onclick="navigate('gallery')" id="daily-more-btn" class="flex-1 py-2.5 rounded-xl border border-indigoDeep/20 font-bold text-xs hover:bg-indigoDeep hover:text-ivory transition"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden Background Media Engine -->
+      <div id="bg-media-engine" style="position:fixed;bottom:0;right:0;width:1px;height:1px;opacity:0.001;pointer-events:none;overflow:hidden;z-index:-1;" aria-hidden="true">
+        <div id="yt-bg-player"></div>
+        <audio id="zikr-audio" preload="auto"></audio>
+        <video id="zikr-video" preload="auto" playsinline></video>
+      </div>
+
+      <!-- Live Counters Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-tajawal">
+        <div class="surface-card rounded-2xl p-4 border text-center">
+          <div class="text-2xl font-bold text-goldAntique" id="home-stat-bio">0</div>
+          <div class="text-xs text-muted-dyn" id="lbl-stat-bio">تراجم</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4 border text-center">
+          <div class="text-2xl font-bold text-emeraldDeep" id="home-stat-res">0</div>
+          <div class="text-xs text-muted-dyn" id="lbl-stat-res">أبحاث ومقالات</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4 border text-center">
+          <div class="text-2xl font-bold text-goldAntique" id="home-stat-tree">0</div>
+          <div class="text-xs text-muted-dyn" id="lbl-stat-tree">مشجرات أسانيد</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4 border text-center">
+          <div class="text-2xl font-bold text-emeraldDeep" id="home-stat-src">0</div>
+          <div class="text-xs text-muted-dyn" id="lbl-stat-src">مصادر موثقة</div>
+        </div>
+      </div>
+
+      <!-- Quick Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onclick="navigate('biographies')" class="text-start surface-card rounded-2xl p-5 border hover:border-goldAntique hover:shadow-md transition">
+          <div class="w-10 h-10 rounded-xl bg-indigoDeep/10 text-goldAntique flex items-center justify-center mb-3 font-amiri text-xl font-bold">ت</div>
+          <h3 id="qcard-1-t" class="font-amiri text-xl font-bold mb-1"></h3>
+          <p id="qcard-1-d" class="text-xs text-muted-dyn"></p>
+        </button>
+        <button onclick="navigate('research')" class="text-start surface-card rounded-2xl p-5 border hover:border-goldAntique hover:shadow-md transition">
+          <div class="w-10 h-10 rounded-xl bg-indigoDeep/10 text-goldAntique flex items-center justify-center mb-3 font-amiri text-xl font-bold">م</div>
+          <h3 id="qcard-2-t" class="font-amiri text-xl font-bold mb-1"></h3>
+          <p id="qcard-2-d" class="text-xs text-muted-dyn"></p>
+        </button>
+        <button onclick="navigate('chains')" class="text-start surface-card rounded-2xl p-5 border hover:border-goldAntique hover:shadow-md transition">
+          <div class="w-10 h-10 rounded-xl bg-indigoDeep/10 text-goldAntique flex items-center justify-center mb-3 font-amiri text-xl font-bold">س</div>
+          <h3 id="qcard-3-t" class="font-amiri text-xl font-bold mb-1"></h3>
+          <p id="qcard-3-d" class="text-xs text-muted-dyn"></p>
+        </button>
+        <button onclick="navigate('gallery')" class="text-start surface-card rounded-2xl p-5 border hover:border-goldAntique hover:shadow-md transition">
+          <div class="w-10 h-10 rounded-xl bg-indigoDeep/10 text-goldAntique flex items-center justify-center mb-3 font-amiri text-xl font-bold">و</div>
+          <h3 id="qcard-4-t" class="font-amiri text-xl font-bold mb-1"></h3>
+          <p id="qcard-4-d" class="text-xs text-muted-dyn"></p>
+        </button>
+      </div>
+
+      <!-- Latest Additions -->
+      <div class="space-y-4 pt-2">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-indigoDeep/10 pb-3">
+          <div>
+            <h2 id="home-latest-title" class="font-amiri text-2xl sm:text-3xl font-bold">تازہ ترین اضافے اور تراجم</h2>
+            <p id="home-latest-desc" class="text-xs sm:text-sm text-muted-dyn">مجلے اور آرکائیو کے تازہ ترین مضامین اور کارڈز</p>
+          </div>
+          <button onclick="navigate('research')" class="text-xs font-tajawal font-bold text-goldAntique hover:underline self-start sm:self-auto" id="home-view-all-btn">→</button>
+        </div>
+        <div id="grid-home-latest" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- Archival Methodology Banner -->
+      <div class="rahimia-bg rounded-3xl p-6 sm:p-10 text-ivory border border-goldAntique/30 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <span id="home-about-badge" class="inline-block px-3 py-0.5 rounded-full bg-goldAntique/20 text-goldAntique border border-goldAntique/40 text-xs font-tajawal font-bold">منہجِ تحقیق</span>
+          <h3 id="home-about-title" class="font-amiri text-2xl sm:text-3xl font-bold">اصلی مصادر اور مستند اسانید کی روشنی میں</h3>
+          <p id="home-about-desc" class="text-xs sm:text-sm text-lavenderMuted leading-relaxed"></p>
+        </div>
+        <button onclick="navigate('sources')" id="home-about-btn" class="shrink-0 px-6 py-3 rounded-2xl bg-goldAntique text-indigoDeep font-tajawal font-bold text-sm hover:brightness-105 transition shadow"></button>
+      </div>
+    </section>
+
+    <!-- VIEW: BIOGRAPHIES -->
+    <section id="view-biographies" class="page-view space-y-6">
+      <div class="border-b border-indigoDeep/10 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 id="bio-title" class="font-amiri text-3xl font-bold"></h2>
+          <p id="bio-desc" class="text-sm text-muted-dyn"></p>
+        </div>
+        <input id="search-biographies" oninput="renderCategory('biographies')" type="text" class="search-inp surface-card px-4 py-2 rounded-xl border text-sm font-tajawal sm:w-64" />
+      </div>
+      <div id="grid-biographies" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW: RESEARCH -->
+    <section id="view-research" class="page-view space-y-6">
+      <div class="border-b border-indigoDeep/10 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 id="res-title" class="font-amiri text-3xl font-bold"></h2>
+          <p id="res-desc" class="text-sm text-muted-dyn"></p>
+        </div>
+        <input id="search-research" oninput="renderCategory('research')" type="text" class="search-inp surface-card px-4 py-2 rounded-xl border text-sm font-tajawal sm:w-64" />
+      </div>
+      <div id="grid-research" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW: ISNAD TREES -->
+    <section id="view-chains" class="page-view space-y-6">
+      <div class="border-b border-indigoDeep/10 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 id="chain-title" class="font-amiri text-3xl font-bold"></h2>
+          <p id="chain-desc" class="text-sm text-muted-dyn"></p>
+        </div>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-indigoDeep text-ivory text-xs font-tajawal font-bold no-print">طباعة / PDF</button>
+      </div>
+      <div id="trees-container" class="space-y-8"></div>
+    </section>
+
+    <!-- VIEW: LIBRARY (COMING SOON) -->
+    <section id="view-library" class="page-view space-y-6">
+      <div class="border-b border-indigoDeep/10 pb-4">
+        <h2 id="lib-title" class="font-amiri text-3xl font-bold">کتب خانہ / المكتبة الرقمية</h2>
+        <p id="lib-desc" class="text-sm text-muted-dyn">ميزة مستقبلية قيد الإعداد — ستتوفر قريباً إن شاء الله.</p>
+      </div>
+      <div class="surface-card rounded-3xl p-10 sm:p-14 border text-center space-y-4 shadow-sm">
+        <div class="w-20 h-20 mx-auto rounded-2xl rahimia-bg border-2 border-goldAntique/60 flex items-center justify-center text-3xl">📚</div>
+        <div class="inline-block px-4 py-1 rounded-full bg-goldAntique/20 text-goldAntique border border-goldAntique/40 text-xs font-tajawal font-bold">قريباً • Coming Soon • عنقریب</div>
+        <h3 class="font-amiri text-2xl sm:text-3xl font-bold">المكتبة الرقمية قيد التطوير</h3>
+        <p class="text-sm text-muted-dyn max-w-md mx-auto">سيتم قريباً إضافة الكتب والرسائل بصيغة PDF لتكون متاحة للقراءة المباشرة والتحميل لجميع الزوار على Vercel.</p>
+        <button onclick="navigate('research')" class="mt-2 px-6 py-2.5 rounded-2xl bg-indigoDeep text-ivory text-sm font-tajawal font-bold hover:bg-emeraldDeep transition">تصفح مجلد الأبحاث حالياً</button>
+      </div>
+    </section>
+
+    <!-- VIEW: GALLERY -->
+    <section id="view-gallery" class="page-view space-y-6">
+      <div class="border-b border-indigoDeep/10 pb-4">
+        <h2 id="gal-title" class="font-amiri text-3xl font-bold"></h2>
+        <p id="gal-desc" class="text-sm text-muted-dyn"></p>
+      </div>
+      <div id="grid-gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW: BOOKMARKS -->
+    <section id="view-bookmarks" class="page-view space-y-6">
+      <div class="border-b border-indigoDeep/10 pb-4">
+        <h2 id="bm-title" class="font-amiri text-3xl font-bold"></h2>
+        <p id="bm-desc" class="text-sm text-muted-dyn"></p>
+      </div>
+      <div id="grid-bookmarks" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW: SOURCES -->
+    <section id="view-sources" class="page-view space-y-6">
+      <div class="border-b border-indigoDeep/10 pb-4">
+        <h2 id="src-title" class="font-amiri text-3xl font-bold"></h2>
+        <p id="src-desc" class="text-sm text-muted-dyn"></p>
+      </div>
+      <div class="surface-card rounded-3xl p-6 sm:p-8 border shadow-sm">
+        <ul id="sources-list" class="list-disc list-inside space-y-3 text-sm sm:text-base"></ul>
+      </div>
+    </section>
+
+    <!-- ================= VIEW: ADMIN STUDIO (CLOUD SYNCED) ================= -->
+    <section id="view-admin" class="page-view space-y-6 font-tajawal">
+      <div class="rahimia-bg rounded-3xl p-6 text-ivory border border-goldAntique/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-0.5 rounded-full bg-goldAntique/20 text-goldAntique text-xs font-bold">CLOUD ADMIN STUDIO</span>
+            <span id="cloud-status-badge" class="px-3 py-0.5 rounded-full bg-emeraldDeep/70 text-ivory text-[11px] font-bold">☁️ جاري الاتصال بالسحابة...</span>
+          </div>
+          <h2 class="font-amiri text-3xl font-bold mt-2">لوحة التحكم السحابية الشاملة</h2>
+          <p class="text-xs text-lavenderMuted">أي تعديل تحفظه هنا (الشعار، الصوت، المقالات، المشجرات، المصادر، إضاءة اليوم) يُحفظ في Firebase ويظهر فوراً لكل الزوار.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="pushAllLocalToCloud()" class="px-4 py-2 rounded-xl bg-emeraldDeep text-ivory text-xs font-bold border border-goldAntique/40">☁️ مزامنة الكل للسحابة</button>
+          <button onclick="exportBackupJSON()" class="px-4 py-2 rounded-xl bg-goldAntique text-indigoDeep text-xs font-bold">تصدير نسخة كاملة JSON</button>
+          <label class="px-4 py-2 rounded-xl bg-white/10 text-ivory text-xs font-bold cursor-pointer border border-white/15">
+            استيراد JSON
+            <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+          <button onclick="logout()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-red-600/80 text-xs font-bold transition">تسجيل الخروج</button>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Navigation Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-indigoDeep/10 pb-3">
+        <button onclick="switchAdminTab('overview')" data-atab="overview" class="admin-tab-btn active px-4 py-2 rounded-xl border text-xs font-bold surface-card transition">📊 الإحصائيات والنظام</button>
+        <button onclick="switchAdminTab('audio')" data-atab="audio" class="admin-tab-btn px-4 py-2 rounded-xl border text-xs font-bold surface-card transition">🎧 الصوت والهوية</button>
+        <button onclick="switchAdminTab('articles')" data-atab="articles" class="admin-tab-btn px-4 py-2 rounded-xl border text-xs font-bold surface-card transition">📚 المقالات والتراجم</button>
+        <button onclick="switchAdminTab('ocr')" data-atab="ocr" class="admin-tab-btn px-4 py-2 rounded-xl border text-xs font-bold surface-card transition">📷 قارئ الكتب (أردو)</button>
+        <button onclick="switchAdminTab('trees')" data-atab="trees" class="admin-tab-btn px-4 py-2 rounded-xl border text-xs font-bold surface-card transition">🌳 المشجرات والأسانيد</button>
+        <button onclick="switchAdminTab('library')" data-atab="library" class="admin-tab-btn px-4 py-2 rounded-xl border text-xs font-bold surface-card transition">📚 المكتبة (PDF)</button>
+        <button onclick="switchAdminTab('sources')" data-atab="sources" class="admin-tab-btn px-4 py-2 rounded-xl border text-xs font-bold surface-card transition">📖 المصادر والمراجع</button>
+        <button onclick="switchAdminTab('cards')" data-atab="cards" class="admin-tab-btn px-4 py-2 rounded-xl border text-xs font-bold surface-card transition">🎨 استوديو البطاقات</button>
+      </div>
+
+      <!-- PANE: OVERVIEW -->
+      <div id="atab-overview" class="admin-pane active space-y-5">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="surface-card p-5 rounded-2xl border shadow-sm">
+            <div class="text-xs text-muted-dyn">إجمالي المقالات</div>
+            <div id="adm-stat-articles" class="text-3xl font-bold text-goldAntique mt-1">0</div>
+          </div>
+          <div class="surface-card p-5 rounded-2xl border shadow-sm">
+            <div class="text-xs text-muted-dyn">إجمالي المشجرات</div>
+            <div id="adm-stat-trees" class="text-3xl font-bold text-emeraldDeep mt-1">0</div>
+          </div>
+          <div class="surface-card p-5 rounded-2xl border shadow-sm">
+            <div class="text-xs text-muted-dyn">إجمالي المصادر</div>
+            <div id="adm-stat-sources" class="text-3xl font-bold text-goldAntique mt-1">0</div>
+          </div>
+          <div class="surface-card p-5 rounded-2xl border shadow-sm">
+            <div class="text-xs text-muted-dyn">حجم التخزين المحلي</div>
+            <div id="adm-stat-storage" class="text-2xl font-bold text-emeraldDeep mt-1">0 KB</div>
+          </div>
+        </div>
+        <div class="surface-card p-6 rounded-3xl border space-y-4">
+          <h3 class="font-amiri text-2xl font-bold border-b border-indigoDeep/10 pb-2">تعديل نصوص الواجهة وإضاءة اليوم (يظهر للجميع)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold block mb-1">اسم الموقع (الأردية / الافتراضي)</label>
+              <input id="set-brand-ur" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">اسم الموقع (العربية)</label>
+              <input id="set-brand-ar" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="text-xs font-bold block mb-1">اقتباس إضاءة اليوم</label>
+              <textarea id="set-daily-quote" rows="2" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm"></textarea>
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">مصدر الاقتباس</label>
+              <input id="set-daily-src" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">التاريخ الهجري بالواجهة</label>
+              <input id="set-hijri" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveSiteSettings()" class="px-5 py-2.5 rounded-xl bg-indigoDeep text-ivory text-sm font-bold">حفظ إعدادات الواجهة سحابياً</button>
+            <button onclick="resetAllDefaults()" class="px-4 py-2.5 rounded-xl bg-red-600/10 text-red-700 border border-red-300 text-xs font-bold">إعادة ضبط المصنع</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE: AUDIO & LOGO -->
+      <div id="atab-audio" class="admin-pane space-y-5">
+        <div class="surface-card rounded-3xl p-6 border shadow-sm space-y-4">
+          <h3 class="font-amiri text-2xl font-bold border-b border-indigoDeep/10 pb-2">إعدادات صوت الخلفية (YouTube / MP3 — يظهر للجميع)</h3>
+          <p class="text-xs text-muted-dyn">عند اختيار رابط YouTube أو MP3 وحفظه، يُحفظ في Firebase ويشتغل لكل الزوار. (أما الملف المرفوع من الجوال فيُحفظ محلياً في جوالك فقط.)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <select id="adm-bg-type" onchange="toggleAudioSourceUI()" class="sm:col-span-4 px-3 py-2 rounded-xl surface-soft border text-sm font-bold">
+              <option value="youtube">▶️ رابط YouTube (للكل)</option>
+              <option value="mp3">🔗 رابط MP3 مباشر (للكل)</option>
+              <option value="local">📱 ملف صوت / فيديو من الجوال (محلي)</option>
+            </select>
+            <input id="adm-bg-url" placeholder="رابط YouTube أو MP3" dir="ltr" class="sm:col-span-8 px-3 py-2 rounded-xl surface-soft border text-sm text-left" />
+            <div id="adm-bg-file-wrap" class="sm:col-span-8 flex flex-wrap items-center gap-2 hidden">
+              <input id="adm-bg-file" type="file" accept="audio/*,video/*" onchange="handleLocalBgFile(event)" class="text-xs flex-1 surface-soft p-2 rounded-xl border" />
+              <button onclick="clearLocalBgFile()" type="button" class="px-3 py-2 rounded-xl bg-red-600/10 text-red-700 border border-red-300 text-xs font-bold">حذف الملف</button>
+            </div>
+          </div>
+          <div id="adm-bg-file-status" class="text-xs text-emeraldDeep font-bold"></div>
+          <div class="flex flex-wrap items-center gap-6 text-sm">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="adm-bg-autoplay" type="checkbox" class="w-4 h-4 accent-indigoDeep" />
+              <span>تشغيل تلقائي في الخلفية دائماً</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="adm-bg-loop" type="checkbox" class="w-4 h-4 accent-indigoDeep" />
+              <span>تكرار مستمر (Loop)</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold">مستوى الصوت:</span>
+            <input id="adm-bg-vol" type="range" min="5" max="100" value="45" class="w-40 accent-indigoDeep" />
+            <span id="adm-bg-vol-lbl" class="text-xs font-bold">45%</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveBgAudioSettings()" class="px-5 py-2.5 rounded-xl bg-emeraldDeep text-ivory font-bold text-sm">حفظ وتطبيق الصوت سحابياً</button>
+            <button onclick="testBgAudio()" class="px-4 py-2.5 rounded-xl surface-soft border font-bold text-sm">تجربة التشغيل / الإيقاف</button>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-3xl p-6 border shadow-sm space-y-3">
+          <h3 class="font-amiri text-2xl font-bold border-b border-indigoDeep/10 pb-2">تغيير شعار الموقع (Logo — يُرفع سحابياً لكل الزوار)</h3>
+          <p class="text-xs text-muted-dyn">يتم ضغط الصورة تلقائياً وحفظها في Firebase Firestore لتظهر فوراً لجميع الزوار ومن أي جوال.</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <input type="file" accept="image/*" onchange="uploadSiteLogo(event)" class="text-xs" />
+            <button onclick="resetSiteLogo()" class="px-3 py-1.5 rounded-xl surface-soft border text-xs font-bold">استعادة الافتراضي</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE: ARTICLES -->
+      <div id="atab-articles" class="admin-pane space-y-5">
+        <div class="surface-card rounded-3xl p-6 border shadow-sm space-y-4">
+          <h3 class="font-amiri text-2xl font-bold border-b border-indigoDeep/10 pb-2">إدارة جميع المقالات والتراجم (متزامنة سحابياً)</h3>
+          <div id="admin-articles-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1"></div>
+          <div class="border-t border-indigoDeep/10 pt-4 space-y-3">
+            <h4 id="adm-art-heading" class="text-sm font-bold">إضافة مقال جديد (أو اضغط تعديل على أي مقال بالأعلى)</h4>
+            <input type="hidden" id="edit-art-id" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select id="pub-cat" class="px-3 py-2 rounded-xl surface-soft border text-sm">
+                <option value="biographies">تراجم و سوانح / Biographies</option>
+                <option value="research">تحقیقی مجلہ / Research</option>
+                <option value="gallery">کارڈز و دستاویزات / Gallery</option>
+              </select>
+              <input id="pub-tag" placeholder="الوسم (مثال: ترجمة محققة)" class="px-3 py-2 rounded-xl surface-soft border text-sm" />
+              <input id="pub-date" value="2026" placeholder="السنة" class="px-3 py-2 rounded-xl surface-soft border text-sm" />
+            </div>
+            <input id="pub-title-ur" placeholder="عنوان المقال (الأردية)" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm" />
+            <textarea id="pub-body-ur" rows="3" placeholder="نص المقال الكامل (الأردية)" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm"></textarea>
+            <input id="pub-title-ar" placeholder="عنوان المقال (العربية — اختياري)" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm" />
+            <textarea id="pub-body-ar" rows="2" placeholder="نص المقال الكامل (العربية — اختياري)" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm"></textarea>
+            <div class="flex gap-2">
+              <button onclick="saveArticle()" class="px-6 py-2.5 rounded-xl bg-indigoDeep text-ivory font-bold text-sm hover:opacity-95">حفظ المقال سحابياً</button>
+              <button onclick="clearArticleForm()" class="px-4 py-2.5 rounded-xl surface-soft border font-bold text-sm">جديد / إلغاء</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE: URDU BOOK OCR SCANNER -->
+      <div id="atab-ocr" class="admin-pane space-y-5">
+        <div class="surface-card rounded-3xl p-6 border shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigoDeep/10 pb-3">
+            <div>
+              <h3 class="font-amiri text-2xl font-bold">📷 قارئ الكتب الأردية (Camera / Image to Urdu Text)</h3>
+              <p class="text-xs text-muted-dyn mt-1">صوّر صفحة الكتاب بالكاميرا أو اختر صورة من الألبوم، وسيتم استخراج النص الأردو لتتمكن من مراجعته ونسخه أو إرساله مباشرة للمقال.</p>
+            </div>
+            <span class="inline-block px-3 py-1 rounded-full bg-goldAntique/20 text-goldAntique border border-goldAntique/40 text-xs font-bold self-start sm:self-auto">اردو فقط (urd)</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-5 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="cursor-pointer py-3 px-4 rounded-2xl rahimia-bg text-ivory font-bold text-xs flex items-center justify-center gap-2 hover:opacity-95 transition shadow text-center">
+                  <span>📸 فتح الكاميرا وتصوير</span>
+                  <input id="ocr-camera-inp" type="file" accept="image/*" capture="environment" onchange="handleOcrFile(event)" class="hidden" />
+                </label>
+                <label class="cursor-pointer py-3 px-4 rounded-2xl surface-soft border border-goldAntique/50 font-bold text-xs flex items-center justify-center gap-2 hover:bg-indigoDeep hover:text-ivory transition text-center">
+                  <span>🖼️ اختيار من الألبوم</span>
+                  <input id="ocr-gallery-inp" type="file" accept="image/*" onchange="handleOcrFile(event)" class="hidden" />
+                </label>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer pt-1">
+                <input id="ocr-enhance" type="checkbox" checked class="w-4 h-4 accent-indigoDeep" />
+                <span>تحسين تلقائي للتباين (أفضل للكتب والصفحات المطبوعة)</span>
+              </label>
+              <div class="surface-soft rounded-2xl border border-dashed border-goldAntique/50 p-3 min-h-[220px] flex flex-col items-center justify-center overflow-hidden">
+                <div id="ocr-empty-hint" class="text-center text-xs text-muted-dyn space-y-1">
+                  <div class="text-3xl">📖</div>
+                  <div>لم يتم اختيار صورة بعد</div>
+                  <div class="text-[11px]">لأفضل نتيجة: إضاءة قوية، تصوير عمودي ومستقيم للصفحة</div>
+                </div>
+                <img id="ocr-preview-img" src="" class="hidden max-h-72 w-auto rounded-xl shadow" alt="Preview" />
+              </div>
+              <button id="ocr-run-btn" onclick="runUrduOCR()" disabled class="w-full py-3 rounded-2xl bg-emeraldDeep text-ivory font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 transition shadow">
+                🔍 تحويل الصورة إلى نص أردو
+              </button>
+              <div id="ocr-progress-wrap" class="hidden space-y-1.5 pt-1">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <span id="ocr-status-text">جاري تجهيز المحرك...</span>
+                  <span id="ocr-progress-pct">0%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-indigoDeep/10 overflow-hidden">
+                  <div id="ocr-progress-bar" class="h-full bg-goldAntique transition-all duration-200" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold">النص الأردو المستخرج (قابل للتعديل والمراجعة):</label>
+                <span id="ocr-char-count" class="text-[11px] text-muted-dyn">0 حرف</span>
+              </div>
+              <textarea id="ocr-output" dir="rtl" rows="11" oninput="updateOcrCharCount()" placeholder="سيظهر النص الأردو هنا بعد مسح الصورة..." class="w-full px-4 py-3 rounded-2xl surface-soft border text-base leading-loose font-urdu focus:outline-none focus:border-goldAntique"></textarea>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="copyOcrText()" class="flex-1 min-w-[130px] py-2.5 px-4 rounded-xl bg-indigoDeep text-ivory font-bold text-xs hover:opacity-95 transition">📋 نسخ النص</button>
+                <button onclick="sendOcrToArticle()" class="flex-1 min-w-[150px] py-2.5 px-4 rounded-xl bg-goldAntique text-indigoDeep font-bold text-xs hover:brightness-105 transition">➕ لصق في المقال (أردو)</button>
+                <button onclick="sendOcrToCard()" class="py-2.5 px-4 rounded-xl bg-emeraldDeep text-ivory font-bold text-xs hover:opacity-95 transition">🎨 إرسال للبطاقة</button>
+                <button onclick="clearOcr()" class="py-2.5 px-4 rounded-xl surface-soft border font-bold text-xs hover:bg-red-600/10 hover:text-red-700 transition">مسح</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE: TREES -->
+      <div id="atab-trees" class="admin-pane space-y-5">
+        <div class="surface-card rounded-3xl p-6 border shadow-sm space-y-4">
+          <h3 class="font-amiri text-2xl font-bold border-b border-indigoDeep/10 pb-2">إدارة المشجرات البصرية (متزامنة سحابياً)</h3>
+          <div id="admin-trees-list" class="space-y-2"></div>
+          <div class="border-t border-indigoDeep/10 pt-4 space-y-3">
+            <input type="hidden" id="edit-tree-id" />
+            <input id="tree-title" placeholder="عنوان المشجرة (مثال: شجرۂ اسناد صحیح بخاری)" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm" />
+            <input id="tree-root" placeholder="الشيخ الرئيسي (أعلى المشجرة)" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm" />
+            <textarea id="tree-layers" rows="5" placeholder="اكتب كل طبقة في سطر، وافصل بين الأسماء بفاصلة (,)" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm"></textarea>
+            <div class="flex gap-2">
+              <button onclick="saveTree()" class="px-6 py-2.5 rounded-xl bg-emeraldDeep text-ivory font-bold text-sm">حفظ المشجرة سحابياً</button>
+              <button onclick="clearTreeForm()" class="px-4 py-2.5 rounded-xl surface-soft border font-bold text-sm">جديد / إلغاء</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE: LIBRARY (FUTURE FEATURE) -->
+      <div id="atab-library" class="admin-pane space-y-5">
+        <div class="surface-card rounded-3xl p-8 border shadow-sm text-center space-y-3">
+          <div class="text-3xl">📚</div>
+          <h3 class="font-amiri text-2xl font-bold">المكتبة الرقمية (ميزة مستقبلية)</h3>
+          <p class="text-xs text-muted-dyn max-w-lg mx-auto">تم تعليق رفع الكتب مؤقتاً ليظهر القسم للزوار كـ «قريباً»، وعندما ترغب بتفعيله سنربطه بملفات PDF مباشرة ليظهر لكل الزوار.</p>
+        </div>
+      </div>
+
+      <!-- PANE: SOURCES -->
+      <div id="atab-sources" class="admin-pane space-y-5">
+        <div class="surface-card rounded-3xl p-6 border shadow-sm space-y-4">
+          <h3 class="font-amiri text-2xl font-bold border-b border-indigoDeep/10 pb-2">إدارة ثبت المصادر والمراجع (متزامنة سحابياً)</h3>
+          <div id="admin-sources-list" class="space-y-2"></div>
+          <div class="flex gap-2 pt-2">
+            <input id="new-source-text" placeholder="أضف مصدراً أو مرجعاً جديداً..." class="flex-1 px-3 py-2 rounded-xl surface-soft border text-sm" />
+            <button onclick="addSource()" class="px-5 py-2 rounded-xl bg-emeraldDeep text-ivory font-bold text-sm">إضافة</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE: CARDS -->
+      <div id="atab-cards" class="admin-pane">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 surface-card rounded-3xl p-6 border shadow-sm space-y-4">
+            <h3 class="font-amiri text-2xl font-bold border-b border-indigoDeep/10 pb-2">مولّد الكروت والوثائق (Canvas)</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">القالب</label>
+                <select id="adm-tpl" onchange="drawAdminCard()" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm">
+                  <option value="manuscript">مخطوطة أندلسية (حديث)</option>
+                  <option value="emerald">زمردي مذهّب (رحيمية)</option>
+                  <option value="midnight">كحلي ملكي بإضاءة ناعمة</option>
+                  <option value="ivory">رقّ عاجي فاخر</option>
+                  <option value="burgundy">عنابي عثماني</option>
+                  <option value="desert">رملي دافئ (مينيمال)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">المقاس</label>
+                <select id="adm-size" onchange="drawAdminCard()" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm">
+                  <option value="square">مربع 1080×1080</option>
+                  <option value="story">ستوري 1080×1920</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">لغة الكرت</label>
+                <select id="adm-lang" onchange="drawAdminCard()" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm">
+                  <option value="ur">اردو (RTL)</option>
+                  <option value="ar">العربية (RTL)</option>
+                  <option value="en">English (LTR)</option>
+                </select>
+              </div>
+              <div class="flex items-end pb-1">
+                <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                  <input id="adm-show-logo" type="checkbox" checked onchange="drawAdminCard()" class="w-4 h-4 accent-indigoDeep" />
+                  <span>إظهار شعار الموقع</span>
+                </label>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">حجم النص: <span id="adm-fsize-lbl">46px</span></label>
+                <input id="adm-fsize" type="range" min="28" max="68" value="46" oninput="document.getElementById('adm-fsize-lbl').textContent=this.value+'px'; drawAdminCard();" class="w-full accent-indigoDeep" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">شفافية الخلفية: <span id="adm-opac-lbl">22%</span></label>
+                <input id="adm-opac" type="range" min="0" max="85" value="22" oninput="document.getElementById('adm-opac-lbl').textContent=this.value+'%'; drawAdminCard();" class="w-full accent-indigoDeep" />
+              </div>
+            </div>
+            <input id="adm-card-title" oninput="drawAdminCard()" value="خانقاہ رائے پور" placeholder="عنوان الكرت" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm" />
+            <textarea id="adm-card-body" oninput="drawAdminCard()" rows="4" placeholder="النص أو الاقتباس" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm">«بزرگوں کے آثار کی حفاظت نقل میں تحقیق اور اصلی مصادر سے اسانید کی توثیق ہی سے ممکن ہے۔»</textarea>
+            <input id="adm-card-src" oninput="drawAdminCard()" value="— خانقاہ رائے پور آرکائیو" placeholder="المصدر أو التذييل" class="w-full px-3 py-2 rounded-xl surface-soft border text-sm" />
+            <div>
+              <label class="block text-xs font-bold mb-1">صورة خلفية للكرت (اختياري)</label>
+              <input id="adm-card-img" type="file" accept="image/*" onchange="handleAdminImage(event)" class="w-full text-xs surface-soft p-2 rounded-xl border" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="downloadAdminCard()" class="py-2.5 rounded-xl rahimia-bg text-ivory font-bold text-xs">⬇ ألبوم PNG</button>
+              <button onclick="shareAdminCard()" class="py-2.5 rounded-xl bg-emeraldDeep text-ivory font-bold text-xs">↗ مشاركة</button>
+              <button onclick="publishAdminCard()" class="py-2.5 rounded-xl bg-goldAntique text-indigoDeep font-bold text-xs">نشر بالمعرض</button>
+            </div>
+          </div>
+          <div class="lg:col-span-7 surface-soft rounded-3xl p-5 border flex flex-col items-center">
+            <div class="w-full max-w-[460px] rounded-2xl overflow-hidden shadow-xl border border-indigoDeep/15">
+              <canvas id="admin-canvas" width="1080" height="1080" class="w-full h-auto block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="rahimia-bg text-lavenderMuted border-t border-goldAntique/20 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-tajawal">
+      <div id="footer-brand" class="text-ivory font-bold">خانقاہ رائے پور — Khanqah Raipur</div>
+      <div id="footer-copy">© 2026 جميع الحقوق محفوظة</div>
+    </div>
+  </footer>
+
+  <!-- ================= GLOBAL SEARCH MODAL ================= -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden bg-indigoDeep/70 backdrop-blur-sm flex items-start justify-center p-4 pt-16 font-tajawal">
+    <div class="surface-card w-full max-w-2xl rounded-3xl p-6 shadow-2xl border space-y-4">
+      <div class="flex items-center justify-between border-b border-indigoDeep/10 pb-3">
+        <h3 class="font-amiri text-2xl font-bold">بحث شامل في الأرشيف</h3>
+        <button onclick="closeGlobalSearch()" class="font-bold text-xl px-2">×</button>
+      </div>
+      <input id="global-search-inp" oninput="runGlobalSearch()" type="text" placeholder="ابحث عن شيخ، مقال، ترجمة، أو مشجرة..." class="w-full px-4 py-3 rounded-2xl surface-soft border text-sm" autofocus />
+      <div id="global-search-results" class="max-h-80 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ================= READER MODAL ================= -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-indigoDeep/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="print-area" class="surface-card w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 sm:p-8 shadow-2xl border-t-4 border-goldAntique relative">
+      <button onclick="closeReader()" class="no-print absolute top-4 inset-inline-end-4 w-9 h-9 rounded-full surface-soft font-bold hover:bg-indigoDeep hover:text-ivory transition">×</button>
+      <span id="rd-tag" class="inline-block px-3 py-0.5 rounded-full surface-soft text-emeraldDeep text-xs font-tajawal font-bold mb-2"></span>
+      <h3 id="rd-title" class="font-amiri text-2xl sm:text-3xl font-bold mb-2"></h3>
+      <div id="rd-meta" class="text-xs text-muted-dyn font-tajawal mb-4 pb-3 border-b border-indigoDeep/10"></div>
+      <img id="rd-img" src="" class="hidden w-full rounded-2xl mb-4 border border-indigoDeep/10" />
+      <div id="rd-body" class="text-sm sm:text-base whitespace-pre-line leading-loose"></div>
+      <div class="no-print mt-6 pt-4 border-t border-indigoDeep/10 flex flex-wrap gap-2 justify-end font-tajawal">
+        <button onclick="downloadImageToAlbum(currentReadingId)" id="rd-dl-img-btn" class="hidden px-4 py-2 rounded-xl bg-goldAntique text-indigoDeep text-xs font-bold">⬇ تنزيل الصورة في الألبوم</button>
+        <button onclick="shareImageOrCard(currentReadingId)" id="rd-share-btn" class="px-4 py-2 rounded-xl bg-emeraldDeep text-ivory text-xs font-bold">↗ مشاركة</button>
+        <button onclick="toggleBookmarkCurrent()" id="rd-bm-btn" class="px-4 py-2 rounded-xl bg-goldAntique/20 text-goldAntique border border-goldAntique/40 text-xs font-bold">☆ حفظ في المفضلة</button>
+        <button onclick="copyCurrentArticle()" class="px-4 py-2 rounded-xl surface-soft border text-xs font-bold">نسخ النص</button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-indigoDeep text-ivory text-xs font-bold">طباعة / PDF</button>
+        <button onclick="closeReader()" class="px-4 py-2 rounded-xl surface-soft border text-xs font-bold">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SINGLE ADMIN LOGIN MODAL ================= -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-indigoDeep/70 backdrop-blur-sm flex items-center justify-center p-4 font-tajawal">
+    <div class="surface-card w-full max-w-md rounded-3xl p-6 shadow-2xl border space-y-4">
+      <div class="flex items-center justify-between border-b border-indigoDeep/10 pb-3">
+        <h3 class="font-amiri text-2xl font-bold">دخول الإدارة</h3>
+        <button onclick="closeAuthModal()" class="font-bold text-xl">×</button>
+      </div>
+      <div id="auth-logged-out" class="space-y-3">
+        <p class="text-xs text-muted-dyn">التصفح متاح للجميع بدون تسجيل دخول. هذا الدخول مخصص لصاحب الموقع فقط.</p>
+        <input id="auth-email" type="text" placeholder="البريد الإلكتروني" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl surface-soft border text-sm text-left" />
+        <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-indigoDeep text-ivory font-bold text-sm hover:opacity-95">دخول</button>
+        <button onclick="closeAuthModal()" class="w-full py-2 rounded-xl surface-soft border font-medium text-xs">إغلاق</button>
+      </div>
+      <div id="auth-logged-in" class="hidden space-y-3 text-center">
+        <div class="p-3 rounded-xl surface-soft text-sm font-bold" id="auth-user-label"></div>
+        <button onclick="navigate('admin'); closeAuthModal();" class="w-full py-2.5 rounded-xl bg-goldAntique text-indigoDeep font-bold text-sm">فتح لوحة التحكم</button>
+        <button onclick="logout()" class="w-full py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm">تسجيل الخروج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 font-tajawal">
+    <div class="px-5 py-2.5 rounded-full bg-indigoDeep text-ivory text-xs font-bold shadow-lg border border-goldAntique/40" id="toast-msg"></div>
+  </div>
+
+  <script>
+    // ================= FIREBASE CLOUD CONFIGURATION =================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCAJF2z-axPgFYpdKWjl6SPnzyqN3DktBU",
+      authDomain: "khanqahraipur-25f31.firebaseapp.com",
+      projectId: "khanqahraipur-25f31",
+      storageBucket: "khanqahraipur-25f31.firebasestorage.app",
+      messagingSenderId: "1081687098342",
+      appId: "1:1081687098342:web:0c00b2eea2d2adb69e8c27",
+      measurementId: "G-82QXG7PLQC"
+    };
+
+    let db = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    } catch (e) {
+      console.warn("Firebase init warning:", e);
+    }
+
+    const CLOUD_DOC_ID = "khanqah_raipur_main";
+
+    function setCloudStatus(text, isOk = true) {
+      const badge = document.getElementById("cloud-status-badge");
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = isOk
+        ? "px-3 py-0.5 rounded-full bg-emeraldDeep/80 text-ivory text-[11px] font-bold"
+        : "px-3 py-0.5 rounded-full bg-red-600/80 text-ivory text-[11px] font-bold";
+    }
+
+    async function syncKeyToCloud(field, value) {
+      if (!db) return false;
+      try {
+        await db.collection("site_data").doc(CLOUD_DOC_ID).set({ [field]: value }, { merge: true });
+        setCloudStatus("☁️ متزامن مع السحابة", true);
+        return true;
+      } catch (err) {
+        console.warn("Cloud sync error (" + field + "):", err);
+        setCloudStatus("⚠️ تعذرت المزامنة (تحقق من قواعد Firestore)", false);
+        return false;
+      }
+    }
+
+    async function loadAllFromCloud() {
+      if (!db) return;
+      try {
+        const docRef = db.collection("site_data").doc(CLOUD_DOC_ID);
+        docRef.onSnapshot((snap) => {
+          if (!snap.exists) {
+            setCloudStatus("☁️ جاهز للمزامنة الأولى", true);
+            return;
+          }
+          const data = snap.data();
+          if (data.articles && Array.isArray(data.articles)) {
+            localStorage.setItem(LS_ARTICLES, JSON.stringify(data.articles));
+          }
+          if (data.trees && Array.isArray(data.trees)) {
+            localStorage.setItem(LS_TREES, JSON.stringify(data.trees));
+          }
+          if (data.sources && Array.isArray(data.sources)) {
+            localStorage.setItem(LS_SOURCES, JSON.stringify(data.sources));
+          }
+          if (data.settings && typeof data.settings === "object") {
+            localStorage.setItem(LS_SETTINGS, JSON.stringify(data.settings));
+          }
+          if (data.bgAudio && typeof data.bgAudio === "object") {
+            const curLocal = getBgSettings();
+            // Keep local file mode if user explicitly chose local on this device, otherwise apply cloud audio
+            if (curLocal.type !== "local" || data.bgAudio.type !== "local") {
+              localStorage.setItem(LS_BG_AUDIO, JSON.stringify(data.bgAudio));
+            }
+          }
+          if (typeof data.logo === "string") {
+            if (data.logo) {
+              localStorage.setItem(LS_LOGO, data.logo);
+              applySavedLogo();
+            } else {
+              localStorage.removeItem(LS_LOGO);
+            }
+          }
+          setCloudStatus("☁️ متصل ومتزامن للجميع", true);
+          setLang(currentLang);
+          if (currentView === "admin") {
+            renderAdminLists();
+            updateHomeStats();
+          }
+        }, (err) => {
+          console.warn("Firestore snapshot error:", err);
+          setCloudStatus("⚠️ تعذر الاتصال بـ Firestore", false);
+        });
+      } catch (e) {
+        console.warn("loadAllFromCloud error:", e);
+      }
+    }
+
+    async function pushAllLocalToCloud() {
+      if (!db) return showToast("Firebase غير متصل");
+      const ok = await db.collection("site_data").doc(CLOUD_DOC_ID).set({
+        articles: getArticles(),
+        trees: getTrees(),
+        sources: getSources(),
+        settings: getSettings(),
+        bgAudio: getBgSettings().type === "local" ? DEFAULT_BG_AUDIO : getBgSettings(),
+        logo: localStorage.getItem(LS_LOGO) || ""
+      }, { merge: true }).then(() => true).catch(() => false);
+
+      if (ok) {
+        setCloudStatus("☁️ تمت مزامنة كل شيء للجميع", true);
+        showToast("تم رفع كل بياناتك إلى Firebase لتظهر للجميع!");
+      } else {
+        setCloudStatus("⚠️ فشل الرفع السحابي", false);
+        showToast("تعذرت المزامنة — تأكد من أن Firestore في Test mode");
+      }
+    }
+
+    // التحقق عبر البصمة الرقمية (SHA-256) فقط
+    const ADMIN_HASH_HEX = "b154dee7c810dd69e650a473aaa6bb4ae42e4e9538fad2843d94a36dfdae1c6a";
+
+    const LS_SESSION = "kr_admin_session_v7";
+    const LS_ARTICLES = "kr_articles_v7";
+    const LS_TREES = "kr_trees_v7";
+    const LS_SOURCES = "kr_sources_v7";
+    const LS_SETTINGS = "kr_settings_v7";
+    const LS_LOGO = "kr_logo_v7";
+    const LS_BG_AUDIO = "kr_bg_audio_v7";
+    const LS_BOOKMARKS = "kr_bookmarks_v7";
+    const LS_THEME = "kr_theme_v7";
+
+    let currentLang = "ur";
+    let currentView = "home";
+    let currentReadingId = null;
+    let adminUploadedImg = null;
+    let ocrSelectedDataUrl = null;
+
+    const i18n = {
+      ur: {
+        dir: "rtl",
+        pageTitle: "خانقاہ رائے پور | تحقیقی مجلہ، تراجم اور اسانید",
+        brandName: "خانقاہ رائے پور",
+        nav: { home: "سرورق", biographies: "تراجم", research: "مجلہ و تحقیقات", chains: "اسانید و شجرے", library: "کتب خانہ (PDF)", gallery: "کارڈز و دستاویزات", bookmarks: "محفوظات", sources: "مصادر", admin: "لوحۂ ادارت" },
+        heroBadge: "عالمی ڈیجیٹل تحقیقی دائرۃ المعارف",
+        heroTitle: "خانقاہ رائے پور کی تاریخ، مستند تراجم اور سلاسلِ اسناد",
+        heroDesc: "حضرت مولانا شاہ عبد القادر رائے پوری، حضرت شاہ عبد الجلیل رائے پوری، اکابر کی ملاقاتوں اور تاریخی دستاویزات کی تحقیق کا جامع مرکز۔",
+        heroBtn1: "تحقیقی مجلہ پڑھیں",
+        heroBtn2: "مشجراتِ اسناد دیکھیں",
+        heroAudioOn: "ذکرِ الٰہی بند کریں",
+        heroAudioOff: "پُرسکون آواز چلائیں",
+        dailyTag: "آج کا انتخاب",
+        dailyQuote: "«بزرگوں کے آثار کی حفاظت نقل میں تحقیق اور اصلی مصادر سے اسانید کی توثیق ہی سے ممکن ہے۔»",
+        dailySource: "— خانقاہ رائے پور آرکائیو",
+        dailyMore: "مزید کارڈز اور دستاویزات دیکھیں",
+        q1t: "تراجم و سوانح", q1d: "اکابرِ رائے پور اور ان کے اساتذہ کے حالات",
+        q2t: "تحقیقی مجلہ", q2d: "مفصل تاریخی مقالات اور دستاویزات",
+        q3t: "اسانید و شجرے", q3d: "کتبِ ستہ کے بصری سلاسلِ روایت",
+        q4t: "کارڈز اور تصاویر", q4d: "روزانہ کے تحقیقی کارڈز اور گیلری",
+        bioTitle: "تراجم و سوانح", bioDesc: "اکابرِ رائے پور، ان کے اساتذہ اور تلامذہ کے مستند حالات",
+        resTitle: "تحقیقی مجلہ و مقالات", resDesc: "مفصل اور مدون تحقیقی مضامین",
+        chainTitle: "اسانید و شجرے (مشجرہ)", chainDesc: "صحیح بخاری، ترمذی اور کتبِ تسعہ کے بصری شجرے",
+        galTitle: "کارڈز اور تاریخی دستاویزات", galDesc: "مستند تصویری کارڈز اور روزانہ کے اقتباسات",
+        bmTitle: "محفوظ مضامین (مفضلہ)", bmDesc: "آپ کے محفوظ کیے ہوئے مقالات اور تراجم",
+        srcTitle: "ثبتِ مصادر و مراجع", srcDesc: "وہ بنیادی کتابیں اور دستاویزات جن پر یہ تحقیق مبنی ہے",
+        searchPh: "تلاش کریں...",
+        readMore: "مضمون پڑھیں ←",
+        login: "دخول",
+        adminBtn: "انتظامیہ",
+        footerCopy: "© 2026 خانقاہ رائے پور آرکائیو — جملہ حقوق محفوظ ہیں",
+        statBio: "تراجم", statRes: "مقالات و تحقیقات", statTree: "مشجراتِ اسناد", statSrc: "مصادر",
+        btnDownload: "⬇ محفوظ", btnShare: "↗ شیئر", btnPlayAudio: "آواز چلائیں", btnStopAudio: "آواز بند",
+        latestTitle: "تازہ ترین اضافے اور تراجم", latestDesc: "مجلے اور آرکائیو کے تازہ ترین مضامین اور کارڈز",
+        aboutBadge: "منہجِ تحقیق", aboutTitle: "اصلی مصادر اور مستند اسانید کی روشنی میں",
+        aboutDesc: "یہ ڈیجیٹل پلیٹ فارم خانقاہ رائے پور کے اکابر، ان کے علمی سفر اور سلاسلِ اسناد کو قدیم و معتبر مصادر کی روشنی میں محفوظ اور عام کرنے کے لیے تیار کیا گیا ہے۔"
+      },
+      ar: {
+        dir: "rtl",
+        pageTitle: "خانقاه رايبور | موسوعة ومجلة الأبحاث والتراجم والأسانيد",
+        brandName: "خانقاه رايبور",
+        nav: { home: "الرئيسية", biographies: "التراجم", research: "مجلد الأبحاث", chains: "الأسانيد والمشجرات", library: "المكتبة (PDF)", gallery: "الوثائق والبطاقات", bookmarks: "المحفوظات", sources: "المصادر", admin: "لوحة الإدارة" },
+        heroBadge: "الموسوعة البحثية الرقمية الشاملة",
+        heroTitle: "تراث خانقاه رايبور، التراجم الموثقة، وسلاسل الإسناد",
+        heroDesc: "منصة علمية متكاملة لتوثيق سيرة الشيخ عبد القادر الرايبوري، والشيخ عبد الجليل الرايبوري، ولقاءات العلماء، والأسانيد والمشجرات التاريخية.",
+        heroBtn1: "تصفح مجلد الأبحاث",
+        heroBtn2: "عرض المشجرات البصرية",
+        heroAudioOn: "إيقاف الصوت",
+        heroAudioOff: "تشغيل الصوت الخلفي",
+        dailyTag: "إضاءة اليوم",
+        dailyQuote: "«إنما تُحفظ آثار العلماء بالتحقيق والتثبت في النقل، وتوثيق الأسانيد واللقاءات من مصادرها الأصلية المعتمدة.»",
+        dailySource: "— أرشيف خانقاه رايبور",
+        dailyMore: "استعرض معرض البطاقات والوثائق",
+        q1t: "التراجم والسير", q1d: "ملفات أعلام رايبور ومشايخهم",
+        q2t: "مجلد الأبحاث", q2d: "دراسات تاريخية مطولة ومحررة",
+        q3t: "الأسانيد والمشجرات", q3d: "مشجرات بصرية لسلاسل الرواية",
+        q4t: "الوثائق والبطاقات", q4d: "الإصدارات البصرية والبطاقات اليومية",
+        bioTitle: "قسم التراجم والسير", bioDesc: "ملفات موسوعية عن أعلام رايبور ومشايخهم وتلامذتهم",
+        resTitle: "مجلد الأبحاث والدراسات", resDesc: "أبحاث مطولة ومحررة قابلة للقراءة والطباعة PDF",
+        chainTitle: "الأسانيد والمشجرات البصرية", chainDesc: "عرض مشجر مترابط لسلاسل الإسناد لصحيح البخاري والكتب التسعة",
+        galTitle: "معرض البطاقات والوثائق", galDesc: "الإصدارات البصرية والبطاقات اليومية الموثقة",
+        bmTitle: "المحفوظات (المفضلة)", bmDesc: "المقالات والتراجم التي قمت بحفظها للرجوع إليها",
+        srcTitle: "ثبت المصادر والمراجع", srcDesc: "قائمة المراجع المعتمدة التي تُبنى عليها مقالات الموقع",
+        searchPh: "ابحث هنا...",
+        readMore: "اقرأ المقال ←",
+        login: "دخول",
+        adminBtn: "الإدارة",
+        footerCopy: "© 2026 أرشيف خانقاه رايبور — جميع الحقوق محفوظة",
+        statBio: "تراجم", statRes: "أبحاث ومقالات", statTree: "مشجرات أسانيد", statSrc: "مصادر موثقة",
+        btnDownload: "⬇ ألبوم", btnShare: "↗ مشاركة", btnPlayAudio: "تشغيل الصوت", btnStopAudio: "إيقاف الصوت",
+        latestTitle: "أحدث الإضافات والتراجم", latestDesc: "آخر المقالات والبطاقات المضافة في الأرشيف",
+        aboutBadge: "منهجية التوثيق", aboutTitle: "توثيق علمي يعتمد على المصادر الأصلية",
+        aboutDesc: "أُنشئت هذه المنصة الرقمية لحفظ تراث أعلام خانقاه رايبور، ومشجرات أسانيدهم، ولقاءاتهم العلمية من المصادر المعتمدة."
+      },
+      en: {
+        dir: "ltr",
+        pageTitle: "Khanqah Raipur | Research Journal, Biographies & Isnad Trees",
+        brandName: "Khanqah Raipur",
+        nav: { home: "Home", biographies: "Biographies", research: "Research", chains: "Isnad Trees", library: "Library (PDF)", gallery: "Gallery", bookmarks: "Saved", sources: "Sources", admin: "Admin Studio" },
+        heroBadge: "Global Digital Research Archive",
+        heroTitle: "Heritage of Khanqah Raipur, Verified Biographies & Isnad Trees",
+        heroDesc: "A comprehensive scholarly portal documenting Shah Abdul Qadir Raipuri, Shah Abdul Jalil Raipuri, historical gatherings, and visual transmission trees.",
+        heroBtn1: "Read Research Journal",
+        heroBtn2: "View Isnad Trees",
+        heroAudioOn: "Stop Ambient Audio",
+        heroAudioOff: "Play Background Audio",
+        dailyTag: "Daily Highlight",
+        dailyQuote: "“The legacy of scholars is preserved through rigorous verification and documenting transmission chains from primary sources.”",
+        dailySource: "— Khanqah Raipur Archive",
+        dailyMore: "Browse Cards & Documents",
+        q1t: "Biographies", q1d: "Profiles of Raipur scholars and teachers",
+        q2t: "Research Journal", q2d: "In-depth papers and historical studies",
+        q3t: "Isnad Trees", q3d: "Visual transmission tree diagrams",
+        q4t: "Visual Archive", q4d: "Daily research cards and documents",
+        bioTitle: "Biographies", bioDesc: "Verified profiles of the scholars of Raipur and their teachers",
+        resTitle: "Research Journal", resDesc: "In-depth historical studies formatted for reading & PDF printing",
+        chainTitle: "Visual Isnad Trees", chainDesc: "Connected transmission trees for Sahih al-Bukhari and the Nine Books",
+        galTitle: "Cards & Historical Documents", galDesc: "Verified visual cards and archival highlights",
+        bmTitle: "Saved Articles", bmDesc: "Articles and biographies you bookmarked for later reading",
+        srcTitle: "Sources & References", srcDesc: "Primary books and archival records used across this portal",
+        searchPh: "Search...",
+        readMore: "Read More →",
+        login: "Sign In",
+        adminBtn: "Admin",
+        footerCopy: "© 2026 Khanqah Raipur Archive — All rights reserved",
+        statBio: "Biographies", statRes: "Research Papers", statTree: "Isnad Trees", statSrc: "Sources",
+        btnDownload: "⬇ Save", btnShare: "↗ Share", btnPlayAudio: "Play Audio", btnStopAudio: "Stop Audio",
+        latestTitle: "Latest Additions & Profiles", latestDesc: "Recently added articles, biographies and visual cards",
+        aboutBadge: "Methodology", aboutTitle: "Verified from Primary Archival Sources",
+        aboutDesc: "This digital portal preserves the scholarly heritage of Khanqah Raipur, its lineages, and historical gatherings through verified primary records."
+      }
+    };
+
+    const defaultArticles = [
+      {
+        id: "b1", category: "biographies", date: "2026", imageDataUrl: "",
+        ur: { tag: "سوانح عمری", title: "حضرت مولانا شاہ عبد القادر رائے پوری: حیات و تربیتی منہج", excerpt: "حضرت شاہ عبد القادر رائے پوری کی علمی نشوونما، خانقاہ رائے پور کی خدمات اور اکابر علماء کے ساتھ آپ کے واقعات۔", content: "حضرت مولانا شاہ عبد القادر رائے پوری برصغیر کی علمی و روحانی تاریخ کی نمایاں شخصیت ہیں۔\n\n• اساتذہ: آپ نے حضرت مولانا عبد العلی میرٹھی اور دیگر اکابر سے استفادہ کیا۔\n• اثر و فیض: آپ کے دور میں خانقاہ رائے پور اہلِ علم و تحقیق کا مرجع رہی۔" },
+        ar: { tag: "ترجمة علمية", title: "الشيخ عبد القادر الرايبوري: سيرته ومنهجه التربوي", excerpt: "قراءة موثقة في نشأة الشيخ عبد القادر الرايبوري وتكوينه العلمي ودوره في إحياء خانقاه رايبور.", content: "تُعد سيرة الشيخ عبد القادر الرايبوري من أبرز المحطات في تاريخ المدرسة العلمية والتربوية في شبه القارة الهندية.\n\n• النشأة والتكوين: تلقى علومه على يد كبار المشايخ وفي مقدمتهم الشيخ عبد العلي الميرتي." },
+        en: { tag: "Biography", title: "Shah Abdul Qadir Raipuri: Life & Educational Legacy", excerpt: "A documented study of the upbringing, teachers, and scholarly influence of Shah Abdul Qadir Raipuri.", content: "Shah Abdul Qadir Raipuri stands as a central figure in the scholarly and spiritual heritage of the Indian subcontinent." }
+      },
+      {
+        id: "b2", category: "biographies", date: "2026", imageDataUrl: "",
+        ur: { tag: "تحقیقی ترجمہ", title: "حضرت شاہ عبد الجلیل رائے پوری: علمی زندگی اور ورثہ", excerpt: "حضرت شاہ عبد الجلیل رائے پوری (برادرزادہ حضرت شاہ عبد القادر) کے اساتذہ، اسانید اور خانقاہ کی خدمات۔", content: "حضرت شاہ عبد الجلیل رائے پوری اپنے چچا حضرت شاہ عبد القادر رائے پوری کے علمی و روحانی ورثہ کے امین تھے۔\n\n• مشہور اساتذہ حدیث: شیخ الحدیث مولانا محمد زکریا کاندھلوی، مولانا عبد الرحمن کامل پوری، اور مولانا عبد اللطیف پورقاضوی۔" },
+        ar: { tag: "ترجمة محققة", title: "الشيخ عبد الجليل الرايبوري: حياته العلمية وإرثه", excerpt: "بحث شامل عن نسب الشيخ عبد الجليل الرايبوري وشيوخه في الحديث وتوليه شؤون خانقاه رايبور.", content: "يمثل الشيخ عبد الجليل الرايبوري امتداداً أصيلاً لمدرسة عمه الشيخ عبد القادر الرايبوري.\n\n• أبرز شيوخه في الإسناد: الشيخ محمد زكريا الكاندهلوي، الشيخ عبد الرحمن الكاملپوري، الشيخ عبد اللطيف البورقاضوي." },
+        en: { tag: "Verified Bio", title: "Shah Abdul Jalil Raipuri: Scholarly Life & Heritage", excerpt: "Comprehensive research covering the lineage, hadith teachers, and leadership of Shah Abdul Jalil Raipuri.", content: "Shah Abdul Jalil Raipuri carried forward the scholarly legacy of his uncle Shah Abdul Qadir Raipuri." }
+      },
+      {
+        id: "r1", category: "research", date: "2026", imageDataUrl: "",
+        ur: { tag: "تحقیقی مجلہ", title: "خانقاہ رائے پور میں اکابر علماء کی تاریخی ملاقاتیں", excerpt: "مولانا ابو الحسن علی ندوی اور شیخ محمد زکریا کاندھلوی کی خانقاہ میں حاضری اور علمی مجالس کا تاریخی جائزہ۔", content: "خانقاہ رائے پور میں متعدد تاریخی علمی اجتماعات منعقد ہوئے جن کا ذکر مولانا ابو الحسن علی ندوی کی تحریروں میں محفوظ ہے۔" },
+        ar: { tag: "مجلد الأبحاث", title: "لقاءات كبار المشايخ في خانقاه رايبور", excerpt: "رصد تاريخي للاجتماعات العلمية والمواقف المروية عن أبي الحسن الندوي والشيخ محمد زكريا في رحاب الخانقاه.", content: "شهدت خانقاه رايبور لقاءات علمية تاريخية جمعت أعلام الحديث والتربية والتاريخ الإسلامي." },
+        en: { tag: "Research Paper", title: "Historic Gatherings of Scholars at Khanqah Raipur", excerpt: "Historical documentation of meetings involving Abul Hasan Ali Nadwi and Zakariyya Kandhlawi.", content: "Khanqah Raipur hosted significant scholarly gatherings documented in primary biographical works." }
+      }
+    ];
+
+    const defaultTrees = [
+      {
+        id: "t1",
+        title: "شجرۂ اسناد: صحیح بخاری (حضرت شاہ عبد الجلیل رائے پوری)",
+        root: "حضرت شاہ عبد الجلیل رائے پوری",
+        layers: [
+          ["مولانا محمد زکریا کاندھلوی", "مولانا عبد الرحمن کامل پوری", "مولانا عبد اللطیف پورقاضوی"],
+          ["مولانا خلیل احمد سہارنپوری", "شیخ الہند محمود حسن دیوبندی", "مولانا رشید احمد گنگوہی"],
+          ["شاہ عبد الغنی مجددی", "شاہ محمد اسحاق دہلوی", "شاہ عبد العزیز دہلوی"],
+          ["شاہ ولی اللہ دہلوی", "شیخ ابو طاہر مدنی", "شیخ حسن العجیمی"]
+        ]
+      }
+    ];
+
+    const defaultSources = [
+      "مؤلفات ومذكرات الشيخ أبي الحسن علي الحسني الندوي حول خانقاه رايبور ومشايخها.",
+      "الأبحاث والوثائق المحققة حول سيرة الشيخ عبد القادر الرايبوري والشيخ عبد الجليل الرايبوري.",
+      "كتب الأسانيد والإجازات الحديثية لعلماء الهند في القرن الرابع عشر والخامس عشر الهجري."
+    ];
+
+    const DEFAULT_BG_AUDIO = {
+      type: "youtube",
+      url: "https://youtu.be/ysQoihAK-TE?si=UdqkBR0Kzrzu4g_u",
+      autoplay: true,
+      loop: true,
+      volume: 45
+    };
+
+    const DEFAULT_SETTINGS = {
+      brandUr: "خانقاہ رائے پور",
+      brandAr: "خانقاه رايبور",
+      dailyQuote: "",
+      dailySrc: "",
+      hijri: "1448 هـ"
+    };
+
+    function getArticles() {
+      try { const s = localStorage.getItem(LS_ARTICLES); return s ? JSON.parse(s) : defaultArticles; } catch(e) { return defaultArticles; }
+    }
+    function setArticles(arr) {
+      localStorage.setItem(LS_ARTICLES, JSON.stringify(arr));
+      updateHomeStats();
+      syncKeyToCloud("articles", arr);
+    }
+
+    function getTrees() {
+      try { const s = localStorage.getItem(LS_TREES); return s ? JSON.parse(s) : defaultTrees; } catch(e) { return defaultTrees; }
+    }
+    function setTrees(arr) {
+      localStorage.setItem(LS_TREES, JSON.stringify(arr));
+      updateHomeStats();
+      syncKeyToCloud("trees", arr);
+    }
+
+    function getSources() {
+      try { const s = localStorage.getItem(LS_SOURCES); return s ? JSON.parse(s) : defaultSources; } catch(e) { return defaultSources; }
+    }
+    function setSources(arr) {
+      localStorage.setItem(LS_SOURCES, JSON.stringify(arr));
+      updateHomeStats();
+      syncKeyToCloud("sources", arr);
+    }
+
+    function getSettings() {
+      try { const s = localStorage.getItem(LS_SETTINGS); return s ? { ...DEFAULT_SETTINGS, ...JSON.parse(s) } : { ...DEFAULT_SETTINGS }; } catch(e) { return { ...DEFAULT_SETTINGS }; }
+    }
+
+    function getBookmarks() {
+      try { const s = localStorage.getItem(LS_BOOKMARKS); return s ? JSON.parse(s) : []; } catch(e) { return []; }
+    }
+    function setBookmarks(arr) { localStorage.setItem(LS_BOOKMARKS, JSON.stringify(arr)); }
+
+    function updateHomeStats() {
+      const arts = getArticles();
+      const elB = document.getElementById("home-stat-bio");
+      const elR = document.getElementById("home-stat-res");
+      const elT = document.getElementById("home-stat-tree");
+      const elS = document.getElementById("home-stat-src");
+      if (elB) elB.textContent = arts.filter(a => a.category === "biographies").length;
+      if (elR) elR.textContent = arts.filter(a => a.category === "research").length;
+      if (elT) elT.textContent = getTrees().length;
+      if (elS) elS.textContent = getSources().length;
+
+      const aA = document.getElementById("adm-stat-articles");
+      const aT = document.getElementById("adm-stat-trees");
+      const aS = document.getElementById("adm-stat-sources");
+      const aSt = document.getElementById("adm-stat-storage");
+      if (aA) aA.textContent = arts.length;
+      if (aT) aT.textContent = getTrees().length;
+      if (aS) aS.textContent = getSources().length;
+      if (aSt) {
+        let bytes = 0;
+        for (let k in localStorage) {
+          if (localStorage.hasOwnProperty(k)) bytes += (localStorage[k].length + k.length) * 2;
+        }
+        aSt.textContent = (bytes / 1024).toFixed(1) + " KB";
+      }
+    }
+
+    // ================= THEME =================
+    const THEMES = ["light", "sepia", "dark"];
+    function applyTheme(theme) {
+      document.body.classList.remove("theme-sepia", "theme-dark");
+      if (theme === "sepia") document.body.classList.add("theme-sepia");
+      if (theme === "dark") document.body.classList.add("theme-dark");
+      const icon = theme === "dark" ? "🌙" : (theme === "sepia" ? "📜" : "☀️");
+      const d = document.getElementById("theme-btn-d");
+      const m = document.getElementById("theme-btn-m");
+      if (d) d.textContent = icon;
+      if (m) m.textContent = icon;
+    }
+    function cycleTheme() {
+      const cur = localStorage.getItem(LS_THEME) || "light";
+      const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+      localStorage.setItem(LS_THEME, next);
+      applyTheme(next);
+      showToast(next === "dark" ? "الوضع الليلي" : (next === "sepia" ? "وضع الورق العاجي" : "الوضع النهاري"));
+    }
+
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
+      const bar = document.getElementById("reading-progress");
+      if (bar) bar.style.width = pct + "%";
+    });
+
+    // ================= INDEXEDDB FOR LOCAL AUDIO/VIDEO =================
+    const IDB_NAME = "kr_media_db_v1";
+    const IDB_STORE = "bg_media";
+    let localMediaBlobUrl = null;
+    let localMediaMime = "";
+    let localMediaName = "";
+
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveLocalMediaToDB(file) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put({ blob: file, name: file.name, type: file.type }, "bgFile");
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadLocalMediaFromDB() {
+      try {
+        const db = await openMediaDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get("bgFile");
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function deleteLocalMediaFromDB() {
+      const db = await openMediaDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete("bgFile");
+        tx.oncomplete = () => resolve(true);
+      });
+    }
+
+    function toggleAudioSourceUI() {
+      const type = document.getElementById("adm-bg-type").value;
+      const urlInp = document.getElementById("adm-bg-url");
+      const fileWrap = document.getElementById("adm-bg-file-wrap");
+      if (type === "local") {
+        urlInp.classList.add("hidden");
+        fileWrap.classList.remove("hidden");
+      } else {
+        urlInp.classList.remove("hidden");
+        fileWrap.classList.add("hidden");
+      }
+    }
+
+    async function handleLocalBgFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        await saveLocalMediaToDB(file);
+        if (localMediaBlobUrl) URL.revokeObjectURL(localMediaBlobUrl);
+        localMediaBlobUrl = URL.createObjectURL(file);
+        localMediaMime = file.type || "";
+        localMediaName = file.name;
+        const st = document.getElementById("adm-bg-file-status");
+        if (st) st.textContent = "تم حفظ الملف من الجوال (محلي): " + file.name;
+        showToast("تم حفظ ملف الصوت/الفيديو محلياً في جوالك");
+      } catch (err) {
+        showToast("تعذر حفظ الملف — قد يكون الحجم كبيراً جداً");
+      }
+    }
+
+    async function clearLocalBgFile() {
+      await deleteLocalMediaFromDB();
+      if (localMediaBlobUrl) URL.revokeObjectURL(localMediaBlobUrl);
+      localMediaBlobUrl = null; localMediaMime = ""; localMediaName = "";
+      const a = document.getElementById("zikr-audio"); if (a) { a.pause(); a.removeAttribute("src"); }
+      const v = document.getElementById("zikr-video"); if (v) { v.pause(); v.removeAttribute("src"); }
+      setAudioUI(false);
+      const st = document.getElementById("adm-bg-file-status");
+      if (st) st.textContent = "لا يوجد ملف مرفوع حالياً.";
+      showToast("تم حذف الملف المرفوع");
+    }
+
+    function getActiveLocalPlayer() {
+      const isVid = (localMediaMime || "").startsWith("video/");
+      return isVid ? document.getElementById("zikr-video") : document.getElementById("zikr-audio");
+    }
+
+    // ================= BACKGROUND AUDIO =================
+    let ytPlayer = null;
+    let ytReady = false;
+    let isAmbiencePlaying = false;
+    let bgUserPaused = false;
+
+    function getBgSettings() {
+      try {
+        const s = localStorage.getItem(LS_BG_AUDIO);
+        return s ? { ...DEFAULT_BG_AUDIO, ...JSON.parse(s) } : { ...DEFAULT_BG_AUDIO };
+      } catch (e) { return { ...DEFAULT_BG_AUDIO }; }
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return "";
+      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function loadYouTubeAPI() {
+      if (window.YT && window.YT.Player) { initYouTubePlayer(); return; }
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+
+    window.onYouTubeIframeAPIReady = function () { initYouTubePlayer(); };
+
+    function initYouTubePlayer() {
+      const cfg = getBgSettings();
+      if (cfg.type !== "youtube") return;
+      const vid = extractYouTubeId(cfg.url);
+      if (!vid) return;
+
+      if (ytPlayer) {
+        ytPlayer.loadVideoById({ videoId: vid });
+        ytPlayer.setLoop(cfg.loop);
+        ytPlayer.setVolume(cfg.volume || 45);
+        return;
+      }
+
+      ytPlayer = new YT.Player("yt-bg-player", {
+        height: "200",
+        width: "200",
+        videoId: vid,
+        playerVars: {
+          autoplay: cfg.autoplay ? 1 : 0,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          loop: cfg.loop ? 1 : 0,
+          playlist: vid,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: (e) => {
+            ytReady = true;
+            e.target.setVolume(cfg.volume || 45);
+            if (cfg.autoplay && !bgUserPaused) e.target.playVideo();
+          },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) setAudioUI(true);
+            else if (e.data === YT.PlayerState.PAUSED) setAudioUI(false);
+            else if (e.data === YT.PlayerState.ENDED && getBgSettings().loop) e.target.playVideo();
+          },
+          onError: () => {
+            showToast("تعذر تشغيل مقطع يوتيوب — جرّب رابط MP3 أو مقطعاً آخر");
+          }
+        }
+      });
+    }
+
+    function setAudioUI(playing) {
+      isAmbiencePlaying = playing;
+      const t = i18n[currentLang];
+      const iconD = document.getElementById("audio-icon-d");
+      const iconM = document.getElementById("audio-icon-m");
+      const labelD = document.getElementById("audio-label-d");
+      const labelM = document.getElementById("audio-label-m");
+      const heroLabel = document.getElementById("hero-audio-label");
+      const btnD = document.getElementById("audio-btn-desktop");
+
+      if (playing) {
+        if (iconD) iconD.textContent = "🔊";
+        if (iconM) iconM.textContent = "🔊";
+        if (labelD) labelD.textContent = "إيقاف الصوت";
+        if (labelM) labelM.textContent = "إيقاف";
+        if (heroLabel) heroLabel.textContent = t.heroAudioOn;
+        if (btnD) btnD.classList.add("pulse-glow");
+      } else {
+        if (iconD) iconD.textContent = "🔇";
+        if (iconM) iconM.textContent = "🔇";
+        if (labelD) labelD.textContent = "تشغيل الصوت";
+        if (labelM) labelM.textContent = "تشغيل";
+        if (heroLabel) heroLabel.textContent = t.heroAudioOff;
+        if (btnD) btnD.classList.remove("pulse-glow");
+      }
+    }
+
+    async function toggleAmbience() {
+      const cfg = getBgSettings();
+      if (cfg.type === "local") {
+        if (!localMediaBlobUrl) {
+          const rec = await loadLocalMediaFromDB();
+          if (rec && rec.blob) {
+            localMediaBlobUrl = URL.createObjectURL(rec.blob);
+            localMediaMime = rec.type || "";
+            localMediaName = rec.name || "";
+          } else {
+            showToast("لم يتم رفع ملف صوت أو فيديو من لوحة الإدارة بعد");
+            return;
+          }
+        }
+        const player = getActiveLocalPlayer();
+        const other = player.id === "zikr-video" ? document.getElementById("zikr-audio") : document.getElementById("zikr-video");
+        if (other) other.pause();
+        if (ytPlayer && ytReady) ytPlayer.pauseVideo();
+        player.loop = cfg.loop;
+        player.volume = (cfg.volume || 45) / 100;
+        if (player.src !== localMediaBlobUrl) player.src = localMediaBlobUrl;
+        if (isAmbiencePlaying) { bgUserPaused = true; player.pause(); setAudioUI(false); }
+        else {
+          bgUserPaused = false;
+          player.play().then(() => setAudioUI(true)).catch(() => showToast("تعذر تشغيل الملف، جرّب صيغة MP3 أو MP4"));
+        }
+      } else if (cfg.type === "youtube") {
+        if (!ytReady || !ytPlayer) { loadYouTubeAPI(); showToast("جاري تحميل الصوت..."); return; }
+        if (isAmbiencePlaying) { bgUserPaused = true; ytPlayer.pauseVideo(); }
+        else { bgUserPaused = false; ytPlayer.playVideo(); }
+      } else {
+        const audio = document.getElementById("zikr-audio");
+        if (!audio) return;
+        audio.loop = cfg.loop;
+        if (!audio.src || audio.src !== cfg.url) audio.src = cfg.url;
+        audio.volume = (cfg.volume || 45) / 100;
+        if (isAmbiencePlaying) { bgUserPaused = true; audio.pause(); setAudioUI(false); }
+        else {
+          bgUserPaused = false;
+          audio.play().then(() => setAudioUI(true)).catch(() => showToast("تعذر تشغيل ملف MP3، تأكد من الرابط"));
+        }
+      }
+    }
+
+    function loadBgAudioAdminForm() {
+      const cfg = getBgSettings();
+      const u = document.getElementById("adm-bg-url");
+      const t = document.getElementById("adm-bg-type");
+      const a = document.getElementById("adm-bg-autoplay");
+      const l = document.getElementById("adm-bg-loop");
+      const v = document.getElementById("adm-bg-vol");
+      const vl = document.getElementById("adm-bg-vol-lbl");
+      if (u) u.value = cfg.url;
+      if (t) t.value = cfg.type;
+      if (a) a.checked = !!cfg.autoplay;
+      if (l) l.checked = !!cfg.loop;
+      if (v) { v.value = cfg.volume || 45; v.oninput = () => { vl.textContent = v.value + "%"; }; }
+      if (vl) vl.textContent = (cfg.volume || 45) + "%";
+      toggleAudioSourceUI();
+      loadLocalMediaFromDB().then(rec => {
+        const st = document.getElementById("adm-bg-file-status");
+        if (!st) return;
+        if (rec && rec.name) st.textContent = "الملف المحفوظ محلياً: " + rec.name;
+        else st.textContent = cfg.type === "local" ? "لا يوجد ملف مرفوع من الجوال بعد." : "";
+      });
+    }
+
+    function saveBgAudioSettings() {
+      const cfg = {
+        url: document.getElementById("adm-bg-url").value.trim(),
+        type: document.getElementById("adm-bg-type").value,
+        autoplay: document.getElementById("adm-bg-autoplay").checked,
+        loop: document.getElementById("adm-bg-loop").checked,
+        volume: parseInt(document.getElementById("adm-bg-vol").value || "45", 10)
+      };
+      if (cfg.type !== "local" && !cfg.url) return showToast("أدخل رابط YouTube أو MP3");
+      localStorage.setItem(LS_BG_AUDIO, JSON.stringify(cfg));
+      if (cfg.type !== "local") syncKeyToCloud("bgAudio", cfg);
+      if (cfg.type === "youtube") {
+        const audio = document.getElementById("zikr-audio");
+        if (audio) audio.pause();
+        loadYouTubeAPI();
+      } else {
+        if (ytPlayer && ytReady) ytPlayer.pauseVideo();
+        const audio = document.getElementById("zikr-audio");
+        if (audio && cfg.type === "mp3") { audio.src = cfg.url; audio.loop = cfg.loop; audio.volume = cfg.volume / 100; }
+      }
+      showToast(cfg.type === "local" ? "تم الحفظ محلياً في جوالك" : "تم حفظ إعدادات الصوت سحابياً لكل الزوار!");
+    }
+
+    function testBgAudio() { toggleAmbience(); }
+
+    document.addEventListener("click", function onceAutoPlay() {
+      const cfg = getBgSettings();
+      if (cfg.autoplay && !isAmbiencePlaying && !bgUserPaused) {
+        if (cfg.type === "youtube" && ytPlayer && ytReady) ytPlayer.playVideo();
+        else if (cfg.type === "mp3") {
+          const audio = document.getElementById("zikr-audio");
+          if (audio) {
+            if (!audio.src) audio.src = cfg.url;
+            audio.loop = cfg.loop;
+            audio.volume = (cfg.volume || 45) / 100;
+            audio.play().then(() => setAudioUI(true)).catch(() => {});
+          }
+        }
+      }
+    }, { once: true });
+
+    // ================= AUTH (SHA-256) =================
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str.trim().toLowerCase());
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    function isAdmin() { return localStorage.getItem(LS_SESSION) === "1"; }
+
+    function updateAuthUI() {
+      const t = i18n[currentLang];
+      const navAdm = document.getElementById("nav-admin");
+      const btnD = document.getElementById("auth-btn-desktop");
+      const btnM = document.getElementById("auth-btn-mobile");
+      if (isAdmin()) {
+        navAdm.classList.remove("hidden");
+        btnD.textContent = t.adminBtn;
+        btnM.textContent = t.adminBtn;
+        document.getElementById("auth-logged-out").classList.add("hidden");
+        document.getElementById("auth-logged-in").classList.remove("hidden");
+        document.getElementById("auth-user-label").textContent = "مرحباً بك في لوحة التحكم السحابية";
+      } else {
+        navAdm.classList.add("hidden");
+        btnD.textContent = t.login;
+        btnM.textContent = t.login;
+        document.getElementById("auth-logged-out").classList.remove("hidden");
+        document.getElementById("auth-logged-in").classList.add("hidden");
+        if (currentView === "admin") navigate("home");
+      }
+    }
+
+    function openAuthModal() { document.getElementById("auth-modal").classList.remove("hidden"); }
+    function closeAuthModal() { document.getElementById("auth-modal").classList.add("hidden"); }
+
+    async function loginAdmin() {
+      const val = document.getElementById("auth-email").value.trim().toLowerCase();
+      if (!val) return showToast("أدخل البريد الإلكتروني");
+      const h = await sha256Hex(val);
+      if (h === ADMIN_HASH_HEX) {
+        localStorage.setItem(LS_SESSION, "1");
+        closeAuthModal();
+        updateAuthUI();
+        navigate("admin");
+        showToast("مرحباً بك! تم فتح لوحة التحكم السحابية");
+      } else {
+        showToast("غير مصرح لك بالدخول للإدارة");
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(LS_SESSION);
+      closeAuthModal();
+      updateAuthUI();
+      navigate("home");
+      showToast("تم تسجيل الخروج");
+    }
+
+    // ================= NAVIGATION & I18N =================
+    function navigate(view) {
+      if (view === "admin" && !isAdmin()) return;
+      currentView = view;
+      document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + view);
+      if (target) target.classList.add("active");
+      document.querySelectorAll(".nav-link").forEach(btn => {
+        btn.className = btn.dataset.nav === view
+          ? "nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-goldAntique/20 text-goldAntique border border-goldAntique/40 transition"
+          : "nav-link whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-lavenderMuted hover:text-ivory hover:bg-white/5 border border-transparent transition";
+      });
+      if (["biographies","research","gallery"].includes(view)) renderCategory(view);
+      if (view === "bookmarks") renderBookmarks();
+      if (view === "chains") renderTrees();
+      if (view === "admin") { renderAdminLists(); drawAdminCard(); updateHomeStats(); }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.atab === tab));
+      document.querySelectorAll(".admin-pane").forEach(p => p.classList.toggle("active", p.id === "atab-" + tab));
+      if (tab === "cards") drawAdminCard();
+      if (tab === "overview") updateHomeStats();
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      const st = getSettings();
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.title = t.pageTitle;
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.className = btn.dataset.lang === lang
+          ? "lang-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-goldAntique text-indigoDeep transition"
+          : "lang-btn px-2.5 py-1 rounded-lg text-xs font-bold text-lavenderMuted hover:text-ivory transition";
+      });
+      const brandTxt = lang === "ur" ? (st.brandUr || t.brandName) : (lang === "ar" ? (st.brandAr || t.brandName) : t.brandName);
+      document.getElementById("brand-name").textContent = brandTxt;
+      document.getElementById("daily-brand").textContent = brandTxt;
+      document.querySelectorAll(".nav-link").forEach(btn => btn.textContent = t.nav[btn.dataset.nav] || "");
+      const map = {
+        "hero-badge": t.heroBadge, "hero-title": t.heroTitle, "hero-desc": t.heroDesc,
+        "hero-btn-1": t.heroBtn1, "hero-btn-2": t.heroBtn2,
+        "hero-audio-label": isAmbiencePlaying ? t.heroAudioOn : t.heroAudioOff,
+        "daily-tag": t.dailyTag, "daily-quote": st.dailyQuote || t.dailyQuote, "daily-source": st.dailySrc || t.dailySource,
+        "daily-hijri": st.hijri || "1448 هـ", "daily-more-btn": t.dailyMore,
+        "qcard-1-t": t.q1t, "qcard-1-d": t.q1d, "qcard-2-t": t.q2t, "qcard-2-d": t.q2d,
+        "qcard-3-t": t.q3t, "qcard-3-d": t.q3d, "qcard-4-t": t.q4t, "qcard-4-d": t.q4d,
+        "bio-title": t.bioTitle, "bio-desc": t.bioDesc, "res-title": t.resTitle, "res-desc": t.resDesc,
+        "chain-title": t.chainTitle, "chain-desc": t.chainDesc, "gal-title": t.galTitle, "gal-desc": t.galDesc,
+        "bm-title": t.bmTitle, "bm-desc": t.bmDesc,
+        "src-title": t.srcTitle, "src-desc": t.srcDesc, "footer-copy": t.footerCopy,
+        "lbl-stat-bio": t.statBio, "lbl-stat-res": t.statRes, "lbl-stat-tree": t.statTree, "lbl-stat-src": t.statSrc
+      };
+      Object.entries(map).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.textContent = val; });
+      document.querySelectorAll(".search-inp").forEach(el => el.placeholder = t.searchPh);
+      renderSources();
+      updateAuthUI();
+      const hlT = document.getElementById("home-latest-title"); if (hlT) hlT.textContent = t.latestTitle;
+      const hlD = document.getElementById("home-latest-desc"); if (hlD) hlD.textContent = t.latestDesc;
+      const haB = document.getElementById("home-about-badge"); if (haB) haB.textContent = t.aboutBadge;
+      const haT = document.getElementById("home-about-title"); if (haT) haT.textContent = t.aboutTitle;
+      const haD = document.getElementById("home-about-desc"); if (haD) haD.textContent = t.aboutDesc;
+      const haBtn = document.getElementById("home-about-btn"); if (haBtn) haBtn.textContent = t.nav.sources;
+      const hvAll = document.getElementById("home-view-all-btn"); if (hvAll) hvAll.textContent = t.nav.research;
+      const dShare = document.querySelector('button[onclick="shareDailyHighlight()"]'); if (dShare) dShare.textContent = t.btnShare;
+      const adLbl = document.getElementById("audio-label-d"); if (adLbl) adLbl.textContent = isAmbiencePlaying ? t.btnStopAudio : t.btnPlayAudio;
+      ["biographies","research","gallery"].forEach(renderCategory);
+      const homeGrid = document.getElementById("grid-home-latest");
+      if (homeGrid) {
+        const latest = getArticles().slice(0, 3);
+        homeGrid.innerHTML = latest.map(articleCardHTML).join("");
+      }
+      renderBookmarks();
+      renderTrees();
+      updateHomeStats();
+    }
+
+    function articleCardHTML(item) {
+      const d = item[currentLang] || item.ur || item.ar || item.en;
+      const saved = getBookmarks().includes(item.id);
+      return `
+        <article class="surface-card rounded-3xl overflow-hidden border hover:border-goldAntique hover:shadow-md transition flex flex-col">
+          ${item.imageDataUrl ? `<img src="${item.imageDataUrl}" class="w-full h-52 object-cover border-b border-indigoDeep/10" />` : `<div class="h-1.5 bg-indigoDeep"></div>`}
+          <div class="p-5 flex-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-md surface-soft text-emeraldDeep text-[11px] font-tajawal font-bold">${d.tag}</span>
+              <button onclick="quickBookmark('${item.id}')" title="حفظ" class="text-base ${saved ? 'text-goldAntique' : 'text-muted-dyn'}">${saved ? '★' : '☆'}</button>
+            </div>
+            <h3 class="font-amiri text-xl font-bold leading-snug">${d.title}</h3>
+            <p class="text-xs text-muted-dyn flex-1">${d.excerpt}</p>
+            <div class="pt-3 mt-2 border-t border-indigoDeep/10 flex items-center justify-between gap-2 font-tajawal text-xs">
+              <span class="text-muted-dyn">${item.date}</span>
+              <div class="flex items-center gap-1.5">
+                ${item.imageDataUrl ? `
+                  <button onclick="downloadImageToAlbum('${item.id}')" class="px-2.5 py-1 rounded-lg bg-goldAntique/20 text-goldAntique border border-goldAntique/40 font-bold hover:bg-goldAntique hover:text-indigoDeep transition whitespace-nowrap">${i18n[currentLang].btnDownload}</button>
+                  <button onclick="shareImageOrCard('${item.id}')" class="px-2.5 py-1 rounded-lg bg-emeraldDeep/15 text-emeraldDeep border border-emeraldDeep/30 font-bold hover:bg-emeraldDeep hover:text-ivory transition whitespace-nowrap">${i18n[currentLang].btnShare}</button>
+                ` : ``}
+                <button onclick="openReader('${item.id}')" class="font-bold text-emeraldDeep hover:text-goldAntique transition">${i18n[currentLang].readMore}</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderCategory(cat) {
+      const grid = document.getElementById("grid-" + cat);
+      if (!grid) return;
+      const q = ((document.getElementById("search-" + cat) || {}).value || "").trim().toLowerCase();
+      const items = getArticles().filter(a => a.category === cat).filter(a => {
+        if (!q) return true;
+        const d = a[currentLang] || a.ur || a.ar || a.en;
+        return (d.title + " " + d.excerpt + " " + d.content).toLowerCase().includes(q);
+      });
+      if (!items.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 surface-card rounded-3xl border text-muted-dyn text-sm">—</div>`; return; }
+      grid.innerHTML = items.map(articleCardHTML).join("");
+    }
+
+    function renderBookmarks() {
+      const grid = document.getElementById("grid-bookmarks");
+      if (!grid) return;
+      const ids = getBookmarks();
+      const items = getArticles().filter(a => ids.includes(a.id));
+      if (!items.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 surface-card rounded-3xl border text-muted-dyn text-sm">لا توجد مقالات محفوظة بعد.</div>`; return; }
+      grid.innerHTML = items.map(articleCardHTML).join("");
+    }
+
+    function quickBookmark(id) {
+      const list = getBookmarks();
+      const idx = list.indexOf(id);
+      if (idx >= 0) { list.splice(idx, 1); showToast("تمت الإزالة من المحفوظات"); }
+      else { list.push(id); showToast("تم الحفظ في المحفوظات ★"); }
+      setBookmarks(list);
+      ["biographies","research","gallery"].forEach(renderCategory);
+      renderBookmarks();
+      if (currentReadingId === id) updateReaderBookmarkBtn();
+    }
+
+    function renderSources() {
+      const ul = document.getElementById("sources-list");
+      if (!ul) return;
+      ul.innerHTML = getSources().map(s => `<li>${s}</li>`).join("");
+    }
+
+    function renderTrees() {
+      const box = document.getElementById("trees-container");
+      if (!box) return;
+      const trees = getTrees();
+      if (!trees.length) { box.innerHTML = `<div class="text-center py-12 surface-card rounded-3xl border">—</div>`; return; }
+      box.innerHTML = trees.map(tr => `
+        <div class="surface-card rounded-3xl p-6 sm:p-8 border shadow-sm text-center overflow-x-auto">
+          <h3 class="font-amiri text-2xl font-bold mb-6">${tr.title}</h3>
+          <div class="inline-block min-w-full">
+            <div class="inline-block px-6 py-3 rounded-2xl rahimia-bg text-ivory border-2 border-goldAntique font-amiri text-xl font-bold shadow-md">${tr.root}</div>
+            ${(tr.layers || []).map(layer => `
+              <div class="tree-line"></div>
+              <div class="flex flex-wrap justify-center gap-3">
+                ${layer.map(node => `<div class="px-4 py-2.5 rounded-2xl surface-soft border-2 border-goldAntique/50 font-amiri text-base sm:text-lg font-bold shadow-sm">${node}</div>`).join("")}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ================= GLOBAL SEARCH =================
+    function openGlobalSearch() {
+      document.getElementById("search-modal").classList.remove("hidden");
+      runGlobalSearch();
+      setTimeout(() => document.getElementById("global-search-inp").focus(), 100);
+    }
+    function closeGlobalSearch() { document.getElementById("search-modal").classList.add("hidden"); }
+    function runGlobalSearch() {
+      const q = document.getElementById("global-search-inp").value.trim().toLowerCase();
+      const box = document.getElementById("global-search-results");
+      if (!q) { box.innerHTML = `<div class="text-xs text-muted-dyn text-center py-6">اكتب كلمة للبحث في كل الأقسام...</div>`; return; }
+      const arts = getArticles().filter(a => JSON.stringify(a).toLowerCase().includes(q));
+      const trees = getTrees().filter(t => JSON.stringify(t).toLowerCase().includes(q));
+      let html = "";
+      arts.forEach(a => {
+        const d = a[currentLang] || a.ur || a.ar || a.en;
+        html += `<button onclick="closeGlobalSearch(); openReader('${a.id}')" class="w-full text-start p-3 rounded-xl surface-soft border hover:border-goldAntique transition block">
+          <div class="text-[11px] text-emeraldDeep font-bold">${a.category}</div>
+          <div class="font-bold text-sm">${d.title}</div>
+        </button>`;
+      });
+      trees.forEach(t => {
+        html += `<button onclick="closeGlobalSearch(); navigate('chains')" class="w-full text-start p-3 rounded-xl surface-soft border hover:border-goldAntique transition block">
+          <div class="text-[11px] text-goldAntique font-bold">مشجرة إسناد</div>
+          <div class="font-bold text-sm">${t.title}</div>
+        </button>`;
+      });
+      box.innerHTML = html || `<div class="text-xs text-muted-dyn text-center py-6">لا توجد نتائج مطابقة.</div>`;
+    }
+
+    // ================= READER =================
+    function openReader(id) {
+      const item = getArticles().find(a => a.id === id);
+      if (!item) return;
+      currentReadingId = id;
+      const d = item[currentLang] || item.ur || item.ar || item.en;
+      document.getElementById("rd-tag").textContent = d.tag;
+      document.getElementById("rd-title").textContent = d.title;
+      document.getElementById("rd-meta").textContent = item.date;
+      document.getElementById("rd-body").textContent = d.content;
+      const img = document.getElementById("rd-img");
+      const dlBtn = document.getElementById("rd-dl-img-btn");
+      if (item.imageDataUrl) {
+        img.src = item.imageDataUrl; img.classList.remove("hidden");
+        if (dlBtn) dlBtn.classList.remove("hidden");
+      } else {
+        img.classList.add("hidden");
+        if (dlBtn) dlBtn.classList.add("hidden");
+      }
+      updateReaderBookmarkBtn();
+      document.getElementById("reader-modal").classList.remove("hidden");
+    }
+    function updateReaderBookmarkBtn() {
+      const btn = document.getElementById("rd-bm-btn");
+      if (!btn || !currentReadingId) return;
+      const saved = getBookmarks().includes(currentReadingId);
+      btn.textContent = saved ? "★ محفوظ في المفضلة" : "☆ حفظ في المفضلة";
+    }
+    function toggleBookmarkCurrent() { if (currentReadingId) quickBookmark(currentReadingId); }
+    function copyCurrentArticle() {
+      const t = document.getElementById("rd-title").textContent;
+      const b = document.getElementById("rd-body").textContent;
+      navigator.clipboard.writeText(t + "\n\n" + b).then(() => showToast("تم نسخ نص المقال!"));
+    }
+
+    // ================= ALBUM DOWNLOAD & SHARE =================
+    function dataUrlToFile(dataUrl, filename) {
+      const arr = dataUrl.split(",");
+      const mime = arr[0].match(/:(.*?);/)[1] || "image/png";
+      const bstr = atob(arr[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) u8arr[n] = bstr.charCodeAt(n);
+      return new File([u8arr], filename, { type: mime });
+    }
+
+    function downloadImageToAlbum(id) {
+      const item = getArticles().find(a => a.id === id);
+      if (!item || !item.imageDataUrl) return showToast("لا توجد صورة مرتبطة بهذا العنصر");
+      const d = item[currentLang] || item.ur || item.ar || item.en;
+      const safeName = (d.title || "khanqah-raipur-card").replace(/[^\w\u0600-\u06FF-]+/g, "_").slice(0, 40);
+      const a = document.createElement("a");
+      a.href = item.imageDataUrl;
+      a.download = safeName + ".png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("تم تنزيل الصورة (PNG)!");
+    }
+
+    async function shareImageOrCard(id) {
+      const item = getArticles().find(a => a.id === id);
+      if (!item) return;
+      const d = item[currentLang] || item.ur || item.ar || item.en;
+      const text = `${d.title}\n\n${d.content || d.excerpt || ""}\n— خانقاہ رائے پور`;
+      try {
+        if (item.imageDataUrl && navigator.canShare) {
+          const file = dataUrlToFile(item.imageDataUrl, "khanqah-raipur-card.png");
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: d.title, text, files: [file] });
+            return;
+          }
+        }
+        if (navigator.share) {
+          await navigator.share({ title: d.title, text });
+          return;
+        }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+      navigator.clipboard.writeText(text).then(() => showToast("تم نسخ المحتوى للمشاركة!"));
+    }
+
+    async function shareDailyHighlight() {
+      const q = document.getElementById("daily-quote").textContent;
+      const s = document.getElementById("daily-source").textContent;
+      const text = `${q}\n${s}`;
+      try {
+        if (navigator.share) { await navigator.share({ title: "خانقاہ رائے پور", text }); return; }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+      navigator.clipboard.writeText(text).then(() => showToast("تم نسخ إضاءة اليوم للمشاركة!"));
+    }
+
+    async function shareAdminCard() {
+      drawAdminCard();
+      const dataUrl = document.getElementById("admin-canvas").toDataURL("image/png");
+      const title = document.getElementById("adm-card-title").value || "خانقاہ رائے پور";
+      try {
+        const file = dataUrlToFile(dataUrl, "khanqah-raipur-card.png");
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title, files: [file] });
+          return;
+        }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+      downloadAdminCard();
+    }
+
+    function closeReader() { document.getElementById("reader-modal").classList.add("hidden"); }
+
+    // ================= LOGO (COMPRESSED & CLOUD SYNCED) =================
+    function applySavedLogo() {
+      const saved = localStorage.getItem(LS_LOGO);
+      if (saved) {
+        const img = document.getElementById("site-logo-img");
+        img.src = saved; img.style.display = "block";
+        document.getElementById("logo-fallback").style.display = "none";
+      }
+    }
+
+    function compressImageDataUrl(dataUrl, maxSize = 260, quality = 0.85) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxSize || h > maxSize) {
+            const scale = maxSize / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/webp", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function uploadSiteLogo(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async ev => {
+        const compressed = await compressImageDataUrl(ev.target.result, 260, 0.86);
+        localStorage.setItem(LS_LOGO, compressed);
+        applySavedLogo();
+        const ok = await syncKeyToCloud("logo", compressed);
+        showToast(ok ? "تم رفع الشعار سحابياً! سيظهر لكل الزوار فوراً" : "تم تحديث الشعار محلياً (تحقق من إعدادات Firebase)");
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function resetSiteLogo() {
+      localStorage.removeItem(LS_LOGO);
+      await syncKeyToCloud("logo", "");
+      location.reload();
+    }
+
+    // ================= SITE SETTINGS (CLOUD SYNCED) =================
+    function loadSiteSettingsForm() {
+      const st = getSettings();
+      document.getElementById("set-brand-ur").value = st.brandUr;
+      document.getElementById("set-brand-ar").value = st.brandAr;
+      document.getElementById("set-daily-quote").value = st.dailyQuote;
+      document.getElementById("set-daily-src").value = st.dailySrc;
+      document.getElementById("set-hijri").value = st.hijri;
+    }
+    async function saveSiteSettings() {
+      const st = {
+        brandUr: document.getElementById("set-brand-ur").value.trim(),
+        brandAr: document.getElementById("set-brand-ar").value.trim(),
+        dailyQuote: document.getElementById("set-daily-quote").value.trim(),
+        dailySrc: document.getElementById("set-daily-src").value.trim(),
+        hijri: document.getElementById("set-hijri").value.trim()
+      };
+      localStorage.setItem(LS_SETTINGS, JSON.stringify(st));
+      setLang(currentLang);
+      const ok = await syncKeyToCloud("settings", st);
+      showToast(ok ? "تم حفظ إعدادات الواجهة سحابياً للجميع!" : "تم الحفظ محلياً فقط");
+    }
+    function resetAllDefaults() {
+      if (!confirm("هل أنت متأكد من إعادة ضبط كل الإعدادات والمقالات إلى الوضع الافتراضي؟")) return;
+      localStorage.removeItem(LS_ARTICLES);
+      localStorage.removeItem(LS_TREES);
+      localStorage.removeItem(LS_SOURCES);
+      localStorage.removeItem(LS_SETTINGS);
+      localStorage.removeItem(LS_BG_AUDIO);
+      location.reload();
+    }
+
+    function renderAdminLists() {
+      loadBgAudioAdminForm();
+      loadSiteSettingsForm();
+      const aList = document.getElementById("admin-articles-list");
+      aList.innerHTML = getArticles().map(a => `
+        <div class="p-3 rounded-xl surface-soft border flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] text-emeraldDeep font-bold">${a.category}</div>
+            <div class="font-bold text-xs truncate">${(a.ur && a.ur.title) || (a.ar && a.ar.title)}</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="editArticle('${a.id}')" class="px-2.5 py-1 rounded-lg bg-indigoDeep text-ivory text-[11px] font-bold">تعديل</button>
+            <button onclick="deleteArticle('${a.id}')" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold">حذف</button>
+          </div>
+        </div>
+      `).join("");
+
+      const tList = document.getElementById("admin-trees-list");
+      tList.innerHTML = getTrees().map(tr => `
+        <div class="p-3 rounded-xl surface-soft border flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-sm truncate">${tr.title}</div>
+            <div class="text-xs text-muted-dyn">الجذر: ${tr.root}</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="editTree('${tr.id}')" class="px-2.5 py-1 rounded-lg bg-indigoDeep text-ivory text-xs font-bold">تعديل</button>
+            <button onclick="deleteTree('${tr.id}')" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-bold">حذف</button>
+          </div>
+        </div>
+      `).join("");
+
+      const sList = document.getElementById("admin-sources-list");
+      sList.innerHTML = getSources().map((s, idx) => `
+        <div class="p-3 rounded-xl surface-soft border flex items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm">${s}</div>
+          <button onclick="deleteSource(${idx})" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-bold shrink-0">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function addSource() {
+      const txt = document.getElementById("new-source-text").value.trim();
+      if (!txt) return showToast("اكتب نص المصدر أولاً");
+      const list = getSources();
+      list.push(txt);
+      setSources(list);
+      document.getElementById("new-source-text").value = "";
+      renderAdminLists();
+      renderSources();
+      showToast("تمت إضافة المصدر سحابياً!");
+    }
+    function deleteSource(idx) {
+      const list = getSources();
+      list.splice(idx, 1);
+      setSources(list);
+      renderAdminLists();
+      renderSources();
+    }
+
+    function editArticle(id) {
+      const a = getArticles().find(x => x.id === id); if (!a) return;
+      document.getElementById("edit-art-id").value = a.id;
+      document.getElementById("pub-cat").value = a.category;
+      document.getElementById("pub-tag").value = (a.ur && a.ur.tag) || "";
+      document.getElementById("pub-date").value = a.date || "2026";
+      document.getElementById("pub-title-ur").value = (a.ur && a.ur.title) || "";
+      document.getElementById("pub-body-ur").value = (a.ur && a.ur.content) || "";
+      document.getElementById("pub-title-ar").value = (a.ar && a.ar.title) || "";
+      document.getElementById("pub-body-ar").value = (a.ar && a.ar.content) || "";
+      document.getElementById("adm-art-heading").textContent = "تعديل المقال المحدد";
+    }
+    function clearArticleForm() {
+      ["edit-art-id","pub-tag","pub-title-ur","pub-body-ur","pub-title-ar","pub-body-ar"].forEach(i => document.getElementById(i).value = "");
+      document.getElementById("adm-art-heading").textContent = "إضافة مقال جديد";
+    }
+    function saveArticle() {
+      const id = document.getElementById("edit-art-id").value || ("art-" + Date.now());
+      const cat = document.getElementById("pub-cat").value;
+      const tag = document.getElementById("pub-tag").value.trim() || "مقال";
+      const date = document.getElementById("pub-date").value.trim() || "2026";
+      const tUr = document.getElementById("pub-title-ur").value.trim();
+      const bUr = document.getElementById("pub-body-ur").value.trim();
+      const tAr = document.getElementById("pub-title-ar").value.trim() || tUr;
+      const bAr = document.getElementById("pub-body-ar").value.trim() || bUr;
+      if (!tUr && !tAr) return showToast("أدخل العنوان أولاً");
+      const list = getArticles();
+      const obj = {
+        id, category: cat, date, imageDataUrl: "",
+        ur: { tag, title: tUr || tAr, excerpt: (bUr || bAr).slice(0, 110), content: bUr || bAr },
+        ar: { tag, title: tAr, excerpt: bAr.slice(0, 110), content: bAr },
+        en: { tag, title: tAr, excerpt: bAr.slice(0, 110), content: bAr }
+      };
+      const idx = list.findIndex(x => x.id === id);
+      if (idx >= 0) list[idx] = { ...list[idx], ...obj }; else list.unshift(obj);
+      setArticles(list);
+      clearArticleForm();
+      renderAdminLists();
+      ["biographies","research","gallery"].forEach(renderCategory);
+      showToast("تم حفظ المقال سحابياً لكل الزوار!");
+    }
+    function deleteArticle(id) {
+      if (!confirm("حذف هذا المقال؟")) return;
+      setArticles(getArticles().filter(x => x.id !== id));
+      renderAdminLists();
+      ["biographies","research","gallery"].forEach(renderCategory);
+    }
+
+    // ================= URDU BOOK OCR =================
+    function handleOcrFile(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        ocrSelectedDataUrl = ev.target.result;
+        const img = document.getElementById("ocr-preview-img");
+        const hint = document.getElementById("ocr-empty-hint");
+        const btn = document.getElementById("ocr-run-btn");
+        img.src = ocrSelectedDataUrl; img.classList.remove("hidden"); hint.classList.add("hidden"); btn.disabled = false;
+        showToast("تم تحميل الصورة — اضغط تحويل الصورة إلى نص أردو");
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function preprocessImageForOcr(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 2200;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale); h = Math.round(h * scale);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const enhance = document.getElementById("ocr-enhance");
+          if (enhance && enhance.checked) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const boosted = gray > 155 ? 255 : (gray < 105 ? 0 : (gray - 105) * 5.1);
+              d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, boosted));
+            }
+            ctx.putImageData(imgData, 0, 0);
+          }
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function runUrduOCR() {
+      if (!ocrSelectedDataUrl) return showToast("اختر أو صوّر صفحة الكتاب أولاً");
+      if (typeof Tesseract === "undefined") return showToast("تعذر تحميل محرك OCR");
+      const btn = document.getElementById("ocr-run-btn");
+      const wrap = document.getElementById("ocr-progress-wrap");
+      const statusEl = document.getElementById("ocr-status-text");
+      const pctEl = document.getElementById("ocr-progress-pct");
+      const bar = document.getElementById("ocr-progress-bar");
+      const out = document.getElementById("ocr-output");
+      btn.disabled = true; wrap.classList.remove("hidden");
+      statusEl.textContent = "جاري تجهيز الصورة..."; pctEl.textContent = "5%"; bar.style.width = "5%";
+      try {
+        const processedImg = await preprocessImageForOcr(ocrSelectedDataUrl);
+        const result = await Tesseract.recognize(processedImg, "urd", {
+          logger: m => {
+            if (m.status) {
+              const p = Math.round((m.progress || 0) * 100);
+              const labelMap = {
+                "loading tesseract core": "جاري تحميل المحرك...",
+                "initializing tesseract": "جاري التهيئة...",
+                "loading language traineddata": "جاري تحميل حزمة اللغة الأردية...",
+                "initializing api": "جاري تجهيز القراءة...",
+                "recognizing text": "جاري قراءة النص الأردو..."
+              };
+              statusEl.textContent = labelMap[m.status] || m.status;
+              pctEl.textContent = p + "%"; bar.style.width = Math.max(5, p) + "%";
+            }
+          }
+        });
+        const text = (result && result.data && result.data.text ? result.data.text : "").trim();
+        out.value = text; updateOcrCharCount();
+        statusEl.textContent = text ? "اكتمل التحويل بنجاح!" : "لم يُعثر على نص واضح";
+        pctEl.textContent = "100%"; bar.style.width = "100%";
+        showToast(text ? "تم استخراج النص الأردو!" : "لم يتم التعرف على نص واضح");
+      } catch (err) {
+        statusEl.textContent = "حدث خطأ أثناء القراءة";
+        showToast("حدث خطأ أثناء تحويل الصورة");
+      } finally { btn.disabled = false; }
+    }
+
+    function updateOcrCharCount() {
+      const out = document.getElementById("ocr-output");
+      const cnt = document.getElementById("ocr-char-count");
+      if (out && cnt) cnt.textContent = out.value.length + " حرف";
+    }
+    function copyOcrText() {
+      const txt = document.getElementById("ocr-output").value.trim();
+      if (!txt) return showToast("لا يوجد نص للنسخ");
+      navigator.clipboard.writeText(txt).then(() => showToast("تم نسخ النص الأردو!"));
+    }
+    function sendOcrToArticle() {
+      const txt = document.getElementById("ocr-output").value.trim();
+      if (!txt) return showToast("لا يوجد نص لإرساله");
+      const bodyEl = document.getElementById("pub-body-ur");
+      bodyEl.value = bodyEl.value ? (bodyEl.value + "\n\n" + txt) : txt;
+      switchAdminTab("articles");
+      showToast("تم لصق النص في خانة المقال (الأردية)!");
+    }
+    function sendOcrToCard() {
+      const txt = document.getElementById("ocr-output").value.trim();
+      if (!txt) return showToast("لا يوجد نص لإرساله");
+      document.getElementById("adm-card-body").value = txt;
+      document.getElementById("adm-lang").value = "ur";
+      switchAdminTab("cards"); drawAdminCard();
+      showToast("تم إرسال النص إلى استوديو البطاقات!");
+    }
+    function clearOcr() {
+      ocrSelectedDataUrl = null;
+      document.getElementById("ocr-output").value = "";
+      document.getElementById("ocr-preview-img").classList.add("hidden");
+      document.getElementById("ocr-preview-img").src = "";
+      document.getElementById("ocr-empty-hint").classList.remove("hidden");
+      document.getElementById("ocr-run-btn").disabled = true;
+      document.getElementById("ocr-progress-wrap").classList.add("hidden");
+      document.getElementById("ocr-camera-inp").value = "";
+      document.getElementById("ocr-gallery-inp").value = "";
+      updateOcrCharCount();
+    }
+
+    function editTree(id) {
+      const tr = getTrees().find(x => x.id === id); if (!tr) return;
+      document.getElementById("edit-tree-id").value = tr.id;
+      document.getElementById("tree-title").value = tr.title;
+      document.getElementById("tree-root").value = tr.root;
+      document.getElementById("tree-layers").value = (tr.layers || []).map(l => l.join(", ")).join("\n");
+    }
+    function clearTreeForm() { ["edit-tree-id","tree-title","tree-root","tree-layers"].forEach(i => document.getElementById(i).value = ""); }
+    function saveTree() {
+      const id = document.getElementById("edit-tree-id").value || ("tree-" + Date.now());
+      const title = document.getElementById("tree-title").value.trim();
+      const root = document.getElementById("tree-root").value.trim();
+      const layers = document.getElementById("tree-layers").value.split("\n").map(l => l.split(",").map(s => s.trim()).filter(Boolean)).filter(l => l.length);
+      if (!title || !root) return showToast("أدخل عنوان المشجرة واسم الشيخ الرئيسي");
+      const list = getTrees();
+      const obj = { id, title, root, layers };
+      const idx = list.findIndex(x => x.id === id);
+      if (idx >= 0) list[idx] = obj; else list.push(obj);
+      setTrees(list);
+      clearTreeForm();
+      renderAdminLists();
+      renderTrees();
+      showToast("تم حفظ المشجرة سحابياً لكل الزوار!");
+    }
+    function deleteTree(id) {
+      if (!confirm("حذف هذه المشجرة؟")) return;
+      setTrees(getTrees().filter(x => x.id !== id));
+      renderAdminLists();
+      renderTrees();
+    }
+
+    function handleAdminImage(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { const img = new Image(); img.onload = () => { adminUploadedImg = img; drawAdminCard(); }; img.src = ev.target.result; };
+      r.readAsDataURL(f);
+    }
+    function drawAdminCard() {
+      const c = document.getElementById("admin-canvas"); if (!c) return;
+      const sizeMode = (document.getElementById("adm-size") || {}).value || "square";
+      const W = 1080, H = sizeMode === "story" ? 1920 : 1080;
+      c.width = W; c.height = H;
+      const ctx = c.getContext("2d");
+      const tpl = document.getElementById("adm-tpl").value;
+      const lang = document.getElementById("adm-lang").value;
+      const fsize = parseInt(document.getElementById("adm-fsize").value || "46", 10);
+      const opac = parseInt((document.getElementById("adm-opac") || {}).value || "22", 10) / 100;
+      const showLogo = (document.getElementById("adm-show-logo") || { checked: true }).checked;
+      const title = document.getElementById("adm-card-title").value;
+      const body = document.getElementById("adm-card-body").value;
+      const src = document.getElementById("adm-card-src").value;
+
+      const themes = {
+        manuscript: { bg1: "#1D192B", bg2: "#2C2340", accent: "#D4AF37", text: "#FAF6EE", sub: "#C8C0B4", pattern: "rgba(212,175,55,0.06)" },
+        emerald:    { bg1: "#0F2F24", bg2: "#1B4B3A", accent: "#D8B96B", text: "#F7F5EE", sub: "#BDD1C6", pattern: "rgba(216,185,107,0.07)" },
+        midnight:   { bg1: "#0B1221", bg2: "#162441", accent: "#E0C068", text: "#F5F7FA", sub: "#A7B4CA", pattern: "rgba(224,192,104,0.06)" },
+        ivory:      { bg1: "#FAF6ED", bg2: "#EFE6D2", accent: "#1B4332", text: "#221E2E", sub: "#665E52", pattern: "rgba(27,67,50,0.05)" },
+        burgundy:   { bg1: "#2A0F15", bg2: "#471A23", accent: "#DFB962", text: "#FAF5EE", sub: "#DEC2C2", pattern: "rgba(223,185,98,0.06)" },
+        desert:     { bg1: "#F4EDE2", bg2: "#E7DAC6", accent: "#8C5E2A", text: "#2B2219", sub: "#74624E", pattern: "rgba(140,94,42,0.06)" }
+      };
+      const th = themes[tpl] || themes.manuscript;
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, th.bg1); grad.addColorStop(1, th.bg2);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      ctx.save(); ctx.strokeStyle = th.pattern; ctx.lineWidth = 1.5;
+      for (let x = -H; x < W + H; x += 90) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + H, H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke();
+      }
+      ctx.restore();
+
+      if (adminUploadedImg && opac > 0) {
+        ctx.save(); ctx.globalAlpha = opac; ctx.drawImage(adminUploadedImg, 0, 0, W, H); ctx.restore();
+      }
+
+      ctx.save(); ctx.strokeStyle = th.accent; ctx.lineWidth = 3;
+      const pad = 54; ctx.strokeRect(pad, pad, W - pad*2, H - pad*2);
+      ctx.lineWidth = 1; ctx.globalAlpha = 0.65; ctx.strokeRect(pad + 14, pad + 14, W - (pad + 14)*2, H - (pad + 14)*2);
+      ctx.restore();
+
+      ctx.direction = lang === "en" ? "ltr" : "rtl"; ctx.textAlign = "center";
+      let topY = sizeMode === "story" ? 230 : 155;
+      if (showLogo) {
+        const logoImg = document.getElementById("site-logo-img");
+        if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+          ctx.save(); ctx.beginPath(); ctx.arc(W/2, topY, 54, 0, Math.PI*2);
+          ctx.strokeStyle = th.accent; ctx.lineWidth = 3; ctx.stroke(); ctx.clip();
+          ctx.drawImage(logoImg, W/2 - 52, topY - 52, 104, 104); ctx.restore();
+        }
+        topY += 105;
+      }
+
+      ctx.fillStyle = th.accent; ctx.font = "bold 52px Amiri, serif"; ctx.fillText(title, W/2, topY);
+      ctx.fillRect(W/2 - 140, topY + 26, 280, 2.5);
+
+      ctx.fillStyle = th.text; ctx.font = `bold ${fsize}px Amiri, serif`;
+      const words = body.split(" ");
+      let line = "", lines = [];
+      for (let w of words) {
+        const t = line + w + " ";
+        if (ctx.measureText(t).width > W - 260 && line) { lines.push(line.trim()); line = w + " "; }
+        else { line = t; }
+      }
+      if (line.trim()) lines.push(line.trim());
+      const step = Math.round(fsize * 1.9);
+      let y = (H/2) - ((lines.length - 1) * (step / 2)) + 30;
+      lines.forEach(l => { ctx.fillText(l, W/2, y); y += step; });
+
+      const footY = H - (sizeMode === "story" ? 190 : 130);
+      ctx.fillStyle = th.accent; ctx.globalAlpha = 0.14;
+      ctx.beginPath(); ctx.roundRect(W/2 - 260, footY - 38, 520, 58, 29); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = th.sub; ctx.font = "bold 28px Tajawal, sans-serif";
+      ctx.fillText(src, W/2, footY);
+    }
+    function downloadAdminCard() {
+      drawAdminCard();
+      const a = document.createElement("a"); a.download = "khanqah-raipur-card.png";
+      a.href = document.getElementById("admin-canvas").toDataURL("image/png"); a.click();
+    }
+    function publishAdminCard() {
+      drawAdminCard();
+      // Compress card slightly before saving to Firestore so it stays fast and under limits
+      const dataUrl = document.getElementById("admin-canvas").toDataURL("image/jpeg", 0.72);
+      const title = document.getElementById("adm-card-title").value || "بطاقة يومية";
+      const body = document.getElementById("adm-card-body").value || "";
+      const list = getArticles();
+      list.unshift({
+        id: "card-" + Date.now(), category: "gallery", date: "2026", imageDataUrl: dataUrl,
+        ur: { tag: "روزانہ کارڈ", title, excerpt: body.slice(0, 90), content: body },
+        ar: { tag: "بطاقة يومية", title, excerpt: body.slice(0, 90), content: body },
+        en: { tag: "Daily Card", title, excerpt: body.slice(0, 90), content: body }
+      });
+      setArticles(list);
+      renderAdminLists();
+      renderCategory("gallery");
+      showToast("تم نشر البطاقة في المعرض سحابياً!");
+    }
+
+    function exportBackupJSON() {
+      const data = {
+        articles: getArticles(),
+        trees: getTrees(),
+        sources: getSources(),
+        settings: getSettings(),
+        audio: getBgSettings()
+      };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      a.download = "khanqah-raipur-full-backup.json";
+      a.click();
+      showToast("تم تصدير النسخة الاحتياطية الكاملة!");
+    }
+
+    function importBackupJSON(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.articles) setArticles(data.articles);
+          if (data.trees) setTrees(data.trees);
+          if (data.sources) setSources(data.sources);
+          if (data.settings) { localStorage.setItem(LS_SETTINGS, JSON.stringify(data.settings)); syncKeyToCloud("settings", data.settings); }
+          if (data.audio) { localStorage.setItem(LS_BG_AUDIO, JSON.stringify(data.audio)); syncKeyToCloud("bgAudio", data.audio); }
+          setLang(currentLang);
+          renderAdminLists();
+          showToast("تم استيراد النسخة الاحتياطية ومزامنتها!");
+        } catch(err) { showToast("ملف JSON غير صالح"); }
+      };
+      r.readAsText(f);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      t.classList.remove("opacity-0", "translate-y-4");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.classList.add("opacity-0", "translate-y-4"), 2600);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyTheme(localStorage.getItem(LS_THEME) || "light");
+      applySavedLogo();
+      setLang("ur");
+      navigate("home");
+      loadAllFromCloud();
+      const bgCfg = getBgSettings();
+      if (bgCfg.type === "youtube") { loadYouTubeAPI(); }
+    });
+  </script>
+</body>
+</html>
