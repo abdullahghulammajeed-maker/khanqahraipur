@@ -908,21 +908,10 @@
     function insertSnippet(type) {
       const ta = document.getElementById("pub-body-" + activeEditorLang);
       const map = {
-        heading: "
-
-## عنوان فرعي
-",
-        quote: "
-
-«اكتب نص الاقتباس الموثق هنا...»
-",
-        bullet: "
-• نقطة مهمة: ",
-        divider: "
-
-────────────
-
-"
+        heading: "\n\n## عنوان فرعي\n",
+        quote: "\n\n«اكتب نص الاقتباس الموثق هنا...»\n",
+        bullet: "\n• نقطة مهمة: ",
+        divider: "\n\n────────────\n\n"
       };
       const start = ta.selectionStart || ta.value.length;
       ta.value = ta.value.slice(0, start) + (map[type] || "") + ta.value.slice(start);
