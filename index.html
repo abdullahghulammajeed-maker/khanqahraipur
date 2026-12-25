@@ -151,6 +151,7 @@
       .no-print { display: none !important; }
     }
   </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -504,9 +505,20 @@
           <button onclick="closePdfViewer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-lg font-bold flex items-center justify-center">×</button>
         </div>
       </div>
-      <div id="pdf-viewer-body" class="flex-1 bg-neutral-200 relative flex items-center justify-center">
-        <div id="pdf-viewer-loading" class="text-sm font-bold text-indigoDeep bg-white/90 px-5 py-3 rounded-2xl shadow">کتاب کے صفحات لوڈ ہو رہے ہیں...</div>
-        <iframe id="pdf-viewer-frame" class="hidden w-full h-full border-0" src=""></iframe>
+      <div class="bg-indigoDeep/95 text-ivory px-4 py-2 flex items-center justify-between gap-2 text-xs border-b border-goldAntique/20">
+        <div class="flex items-center gap-2">
+          <button onclick="pdfPrevPage()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold">پچھلا صفحہ</button>
+          <span id="pdf-page-info" class="font-bold text-goldLight min-w-[70px] text-center">1 / 1</span>
+          <button onclick="pdfNextPage()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold">اگلا صفحہ</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="pdfZoom(-0.2)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold">−</button>
+          <button onclick="pdfZoom(0.2)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold">+</button>
+        </div>
+      </div>
+      <div id="pdf-viewer-body" class="flex-1 bg-neutral-200 relative overflow-auto flex items-start justify-center p-3">
+        <div id="pdf-viewer-loading" class="my-auto text-sm font-bold text-indigoDeep bg-white/90 px-5 py-3 rounded-2xl shadow">کتاب کے صفحات لوڈ ہو رہے ہیں...</div>
+        <canvas id="pdf-canvas" class="hidden shadow-xl rounded-lg bg-white max-w-full"></canvas>
       </div>
     </div>
   </div>
@@ -825,6 +837,46 @@
       return base64ToBlobUrl(parts.join(""), "application/pdf");
     }
 
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    let currentPdfDoc = null;
+    let currentPdfPage = 1;
+    let currentPdfScale = 1.25;
+    let pdfRenderTask = null;
+
+    async function renderPdfPage(num) {
+      if (!currentPdfDoc) return;
+      const canvas = document.getElementById("pdf-canvas");
+      const ctx = canvas.getContext("2d");
+      const page = await currentPdfDoc.getPage(num);
+      const viewport = page.getViewport({ scale: currentPdfScale });
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      if (pdfRenderTask) { try { pdfRenderTask.cancel(); } catch(e){} }
+      pdfRenderTask = page.render({ canvasContext: ctx, viewport: viewport });
+      await pdfRenderTask.promise;
+      document.getElementById("pdf-page-info").textContent = `${num} / ${currentPdfDoc.numPages}`;
+    }
+
+    function pdfPrevPage() {
+      if (!currentPdfDoc || currentPdfPage <= 1) return;
+      currentPdfPage--;
+      renderPdfPage(currentPdfPage);
+    }
+
+    function pdfNextPage() {
+      if (!currentPdfDoc || currentPdfPage >= currentPdfDoc.numPages) return;
+      currentPdfPage++;
+      renderPdfPage(currentPdfPage);
+    }
+
+    function pdfZoom(delta) {
+      if (!currentPdfDoc) return;
+      currentPdfScale = Math.min(2.6, Math.max(0.6, currentPdfScale + delta));
+      renderPdfPage(currentPdfPage);
+    }
+
     async function openPdfViewer(bookId) {
       const book = getBooks().find(b => b.id === bookId);
       if (!book) return;
@@ -832,23 +884,31 @@
       const titleEl = document.getElementById("pdf-viewer-title");
       const metaEl = document.getElementById("pdf-viewer-meta");
       const loadingEl = document.getElementById("pdf-viewer-loading");
-      const frameEl = document.getElementById("pdf-viewer-frame");
+      const canvasEl = document.getElementById("pdf-canvas");
 
       titleEl.textContent = book.title;
-      metaEl.textContent = `${book.author} • ${book.sizeLabel || ""}`;
+      metaEl.textContent = `${book.author || ''} • ${book.sizeLabel || ''}`;
       currentPdfFilename = book.filename || (book.title.replace(/[^\w؀-ۿ-]+/g, "_") + ".pdf");
+      loadingEl.textContent = "کتاب کے صفحات لوڈ ہو رہے ہیں...";
       loadingEl.classList.remove("hidden");
-      frameEl.classList.add("hidden");
-      frameEl.src = "";
+      canvasEl.classList.add("hidden");
       modal.classList.remove("hidden");
 
       try {
         if (currentPdfBlobUrl) URL.revokeObjectURL(currentPdfBlobUrl);
         currentPdfBlobUrl = await fetchPdfBlobUrl(book);
-        frameEl.src = currentPdfBlobUrl;
-        loadingEl.classList.add("hidden");
-        frameEl.classList.remove("hidden");
+        if (window.pdfjsLib) {
+          currentPdfDoc = await pdfjsLib.getDocument(currentPdfBlobUrl).promise;
+          currentPdfPage = 1;
+          currentPdfScale = window.innerWidth < 640 ? 1.0 : 1.35;
+          loadingEl.classList.add("hidden");
+          canvasEl.classList.remove("hidden");
+          await renderPdfPage(1);
+        } else {
+          loadingEl.textContent = "PDF ریڈر لوڈ نہیں ہوا — ڈاؤن لوڈ بٹن استعمال کریں۔";
+        }
       } catch (e) {
+        console.error(e);
         loadingEl.textContent = "کتاب لوڈ نہیں ہو سکی — انٹرنیٹ کنکشن چیک کریں۔";
         showToast("PDF کھولنے میں دشواری");
       }
@@ -867,7 +927,31 @@
 
     function closePdfViewer() {
       document.getElementById("pdf-viewer-modal").classList.add("hidden");
-      document.getElementById("pdf-viewer-frame").src = "";
+      currentPdfDoc = null;
+    }
+
+    async function loadPdfCover(book) {
+      if (!window.pdfjsLib || !book || !book.chunks) return;
+      const imgEl = document.getElementById("cover-img-" + book.id);
+      const phEl = document.getElementById("cover-ph-" + book.id);
+      if (!imgEl || imgEl.dataset.loaded === "1") return;
+      imgEl.dataset.loaded = "1";
+      try {
+        const blobUrl = await fetchPdfBlobUrl(book);
+        const doc = await pdfjsLib.getDocument(blobUrl).promise;
+        const page = await doc.getPage(1);
+        const vp = page.getViewport({ scale: 0.55 });
+        const cvs = document.createElement("canvas");
+        cvs.width = vp.width;
+        cvs.height = vp.height;
+        await page.render({ canvasContext: cvs.getContext("2d"), viewport: vp }).promise;
+        imgEl.src = cvs.toDataURL("image/jpeg", 0.78);
+        imgEl.classList.remove("hidden");
+        if (phEl) phEl.classList.add("hidden");
+        URL.revokeObjectURL(blobUrl);
+      } catch (e) {
+        console.warn("Cover render failed for", book.id, e);
+      }
     }
 
     function renderLibrary() {
@@ -887,9 +971,14 @@
       }
       grid.innerHTML = books.map(b => `
         <article class="surface-card rounded-3xl overflow-hidden border card-hover flex flex-col">
-          <div class="rahimia-bg p-5 text-ivory flex items-center justify-between border-b border-goldAntique/30">
-            <span class="px-2.5 py-0.5 rounded-md bg-goldAntique/20 text-goldLight text-[11px] font-tajawal font-bold">${b.category || 'PDF'}</span>
-            <span class="text-xs text-lavenderMuted font-tajawal">${b.sizeLabel || ''}</span>
+          <div onclick="openPdfViewer('${b.id}')" class="relative h-60 bg-ivory cursor-pointer overflow-hidden border-b border-indigoDeep/10 flex items-center justify-center">
+            <img id="cover-img-${b.id}" class="hidden w-full h-full object-contain bg-white" alt="${b.title}" />
+            <div id="cover-ph-${b.id}" class="rahimia-bg w-full h-full p-5 text-ivory flex flex-col items-center justify-center text-center gap-2">
+              <div class="text-4xl">📖</div>
+              <span class="px-2.5 py-0.5 rounded-md bg-goldAntique/20 text-goldLight text-[11px] font-tajawal font-bold">${b.category || 'PDF'}</span>
+              <span class="text-[11px] text-lavenderMuted font-tajawal">${b.sizeLabel || ''}</span>
+            </div>
+            <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-md bg-indigoDeep/85 text-goldLight text-[11px] font-tajawal font-bold shadow">${b.category || 'PDF'}</span>
           </div>
           <div class="p-5 flex-1 flex flex-col gap-2">
             <h3 class="font-amiri text-xl font-bold leading-snug">${b.title}</h3>
@@ -902,6 +991,7 @@
           </div>
         </article>
       `).join("");
+      books.forEach(b => loadPdfCover(b));
     }
 
     // ================= CONTACT SECTION =================
@@ -1319,6 +1409,51 @@
       loadAllFromCloud();
       if (getBgSettings().type === "youtube") loadYouTubeAPI();
     });
+  
+    // ================= منع الخروج من الموقع عند السحب أو زر الرجوع =================
+    function pushModalState() {
+      history.pushState({ modalOpen: true }, "");
+    }
+
+    window.addEventListener("popstate", (e) => {
+      const pdfModal = document.getElementById("pdf-viewer-modal");
+      const readerModal = document.getElementById("reader-modal");
+      const searchModal = document.getElementById("search-modal");
+
+      if (pdfModal && !pdfModal.classList.contains("hidden")) {
+        pdfModal.classList.add("hidden");
+        currentPdfDoc = null;
+        return;
+      }
+      if (readerModal && !readerModal.classList.contains("hidden")) {
+        readerModal.classList.add("hidden");
+        return;
+      }
+      if (searchModal && !searchModal.classList.contains("hidden")) {
+        searchModal.classList.add("hidden");
+        return;
+      }
+    });
+
+    // ربط فتح المقال و الـ PDF والبحث بـ history.pushState
+    const _origOpenReader = openReader;
+    openReader = function(id) {
+      pushModalState();
+      _origOpenReader(id);
+    };
+
+    const _origOpenPdfViewer = openPdfViewer;
+    openPdfViewer = function(bookId) {
+      pushModalState();
+      _origOpenPdfViewer(bookId);
+    };
+
+    const _origOpenGlobalSearch = openGlobalSearch;
+    openGlobalSearch = function() {
+      pushModalState();
+      _origOpenGlobalSearch();
+    };
+
   </script>
 </body>
 </html>
