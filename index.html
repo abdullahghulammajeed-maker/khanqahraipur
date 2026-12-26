@@ -150,6 +150,54 @@
       #print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #111 !important; padding: 24px; }
       .no-print { display: none !important; }
     }
+  
+    /* ================= 3D REAL BOOK PAGE FLIP ================= */
+    #pdf-viewer-body {
+      perspective: 1800px;
+      touch-action: pan-y pinch-zoom;
+      overflow-x: hidden;
+    }
+    #pdf-canvas-wrapper {
+      transform-style: preserve-3d;
+      transition: transform 0.35s ease, opacity 0.25s ease;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .flip-next-out {
+      animation: pageFlipNextOut 0.28s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+      transform-origin: right center;
+    }
+    .flip-next-in {
+      animation: pageFlipNextIn 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      transform-origin: left center;
+    }
+    .flip-prev-out {
+      animation: pageFlipPrevOut 0.28s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+      transform-origin: left center;
+    }
+    .flip-prev-in {
+      animation: pageFlipPrevIn 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      transform-origin: right center;
+    }
+    @keyframes pageFlipNextOut {
+      0% { transform: rotateY(0deg) scale(1); opacity: 1; box-shadow: 0 12px 30px rgba(0,0,0,0.2); }
+      100% { transform: rotateY(75deg) scale(0.95); opacity: 0.15; box-shadow: -20px 10px 40px rgba(0,0,0,0.45); }
+    }
+    @keyframes pageFlipNextIn {
+      0% { transform: rotateY(-75deg) scale(0.95); opacity: 0.15; box-shadow: 20px 10px 40px rgba(0,0,0,0.45); }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; box-shadow: 0 12px 30px rgba(0,0,0,0.2); }
+    }
+    @keyframes pageFlipPrevOut {
+      0% { transform: rotateY(0deg) scale(1); opacity: 1; box-shadow: 0 12px 30px rgba(0,0,0,0.2); }
+      100% { transform: rotateY(-75deg) scale(0.95); opacity: 0.15; box-shadow: 20px 10px 40px rgba(0,0,0,0.45); }
+    }
+    @keyframes pageFlipPrevIn {
+      0% { transform: rotateY(75deg) scale(0.95); opacity: 0.15; box-shadow: -20px 10px 40px rgba(0,0,0,0.45); }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; box-shadow: 0 12px 30px rgba(0,0,0,0.2); }
+    }
+    /* ================= END 3D BOOK FLIP ================= */
+
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -532,7 +580,9 @@
       </div>
       <div id="pdf-viewer-body" class="flex-1 bg-neutral-200 relative overflow-auto flex items-start justify-center p-3">
         <div id="pdf-viewer-loading" class="my-auto text-sm font-bold text-indigoDeep bg-white/90 px-5 py-3 rounded-2xl shadow">کتاب کے صفحات لوڈ ہو رہے ہیں...</div>
-        <canvas id="pdf-canvas" class="hidden shadow-xl rounded-lg bg-white max-w-full"></canvas>
+        <div id="pdf-canvas-wrapper" class="relative">
+          <canvas id="pdf-canvas" class="hidden shadow-2xl rounded-lg bg-white max-w-full cursor-grab active:cursor-grabbing"></canvas>
+        </div>
       </div>
     </div>
   </div>
@@ -889,6 +939,33 @@
       updatePdfControls();
     }
 
+    let isFlipping = false;
+    async function flipToPdfPage(targetPage, direction) {
+      if (!currentPdfDoc || isFlipping) return;
+      if (targetPage < 1 || targetPage > currentPdfDoc.numPages || targetPage === currentPdfPage) return;
+      isFlipping = true;
+      const wrapper = document.getElementById("pdf-canvas-wrapper");
+      const outClass = direction === "next" ? "flip-next-out" : "flip-prev-out";
+      const inClass = direction === "next" ? "flip-next-in" : "flip-prev-in";
+
+      if (wrapper) {
+        wrapper.classList.remove("flip-next-out", "flip-next-in", "flip-prev-out", "flip-prev-in");
+        wrapper.classList.add(outClass);
+      }
+
+      await new Promise(r => setTimeout(r, 240));
+      currentPdfPage = targetPage;
+      await renderPdfPage(currentPdfPage);
+
+      if (wrapper) {
+        wrapper.classList.remove(outClass);
+        wrapper.classList.add(inClass);
+        await new Promise(r => setTimeout(r, 300));
+        wrapper.classList.remove(inClass);
+      }
+      isFlipping = false;
+    }
+
     function pdfJumpToPage(val) {
       if (!currentPdfDoc) return;
       const inputEl = document.getElementById("pdf-page-input");
@@ -898,21 +975,43 @@
         updatePdfControls();
         return;
       }
-      currentPdfPage = target;
-      renderPdfPage(currentPdfPage);
+      const dir = target >= currentPdfPage ? "next" : "prev";
+      flipToPdfPage(target, dir);
     }
 
     function pdfPrevPage() {
       if (!currentPdfDoc || currentPdfPage <= 1) return;
-      currentPdfPage--;
-      renderPdfPage(currentPdfPage);
+      flipToPdfPage(currentPdfPage - 1, "prev");
     }
 
     function pdfNextPage() {
       if (!currentPdfDoc || currentPdfPage >= currentPdfDoc.numPages) return;
-      currentPdfPage++;
-      renderPdfPage(currentPdfPage);
+      flipToPdfPage(currentPdfPage + 1, "next");
     }
+
+    // تفعيل السحب بالإصبع (Swipe) لتقليب الصفحات كالكتاب الحقيقي (يمين/يسار)
+    (function initPdfSwipe() {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      document.addEventListener("touchstart", (e) => {
+        const body = document.getElementById("pdf-viewer-body");
+        if (!body || !body.contains(e.target)) return;
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      document.addEventListener("touchend", (e) => {
+        const body = document.getElementById("pdf-viewer-body");
+        if (!body || !body.contains(e.target) || !currentPdfDoc) return;
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          // للكتب العربية والأردية (RTL): السحب لليمين = الصفحة التالية، لليسار = السابقة
+          if (dx > 0) pdfNextPage();
+          else pdfPrevPage();
+        }
+      }, { passive: true });
+    })();
 
     function pdfZoom(delta) {
       if (!currentPdfDoc) return;
