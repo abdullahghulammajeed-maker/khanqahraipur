@@ -881,30 +881,108 @@
       } catch (e) { console.warn("loadAllFromCloud error:", e); }
     }
 
-    // ================= DIRECT PDF LIBRARY VIEWER =================
-    function base64ToBlobUrl(base64, mime = "application/pdf") {
+    // ================= DIRECT PDF LIBRARY VIEWER (WITH INDEXEDDB CACHE) =================
+    const PDF_CACHE_DB = "kr_pdf_cache_v1";
+    const PDF_CACHE_STORE = "pdfs";
+    const LS_PDF_PAGES = "kr_pdf_last_page_v1";
+
+    function openPdfCacheDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB not supported"));
+        const req = indexedDB.open(PDF_CACHE_DB, 1);
+        req.onupgradeneeded = () => {
+          const idb = req.result;
+          if (!idb.objectStoreNames.contains(PDF_CACHE_STORE)) {
+            idb.createObjectStore(PDF_CACHE_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getCachedPdfBlob(bookId) {
+      try {
+        const idb = await openPdfCacheDB();
+        return new Promise((resolve) => {
+          const tx = idb.transaction(PDF_CACHE_STORE, "readonly");
+          const req = tx.objectStore(PDF_CACHE_STORE).get(bookId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function setCachedPdfBlob(bookId, blob) {
+      try {
+        const idb = await openPdfCacheDB();
+        return new Promise((resolve) => {
+          const tx = idb.transaction(PDF_CACHE_STORE, "readwrite");
+          tx.objectStore(PDF_CACHE_STORE).put(blob, bookId);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) { return false; }
+    }
+
+    function getSavedPdfPage(bookId) {
+      try {
+        const map = JSON.parse(localStorage.getItem(LS_PDF_PAGES) || "{}");
+        return parseInt(map[bookId], 10) || 1;
+      } catch (e) { return 1; }
+    }
+
+    function savePdfPage(bookId, pageNum) {
+      if (!bookId || !pageNum) return;
+      try {
+        const map = JSON.parse(localStorage.getItem(LS_PDF_PAGES) || "{}");
+        map[bookId] = pageNum;
+        localStorage.setItem(LS_PDF_PAGES, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function base64ToBlob(base64, mime = "application/pdf") {
       const byteChars = atob(base64);
       const byteNumbers = new Array(byteChars.length);
       for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
-      const blob = new Blob([new Uint8Array(byteNumbers)], { type: mime });
-      return URL.createObjectURL(blob);
+      return new Blob([new Uint8Array(byteNumbers)], { type: mime });
     }
 
-    async function fetchPdfBlobUrl(book) {
-      if (!db) throw new Error("Firebase unavailable");
-      const parts = [];
-      for (let i = 0; i < book.chunks; i++) {
-        const snap = await db.collection("pdf_chunks").doc(`${book.id}_${i}`).get();
-        if (!snap.exists) throw new Error("Missing chunk " + i);
-        parts.push(snap.data().data);
+    function base64ToBlobUrl(base64, mime = "application/pdf") {
+      return URL.createObjectURL(base64ToBlob(base64, mime));
+    }
+
+    async function fetchPdfBlobUrl(book, onProgress) {
+      // 1. فحص الذاكرة المحلية أولاً (يفتح فوراً في المرات القادمة)
+      const cached = await getCachedPdfBlob(book.id);
+      if (cached) {
+        if (onProgress) onProgress("فوری کھل رہا ہے...", true);
+        return URL.createObjectURL(cached);
       }
-      return base64ToBlobUrl(parts.join(""), "application/pdf");
+      // 2. التحميل المتوازي من Firebase في المرة الأولى فقط
+      if (!db) throw new Error("Firebase unavailable");
+      const total = book.chunks || 0;
+      let loaded = 0;
+      const promises = Array.from({ length: total }, (_, i) =>
+        db.collection("pdf_chunks").doc(`${book.id}_${i}`).get().then((snap) => {
+          if (!snap.exists) throw new Error("Missing chunk " + i);
+          loaded++;
+          if (onProgress) onProgress(`کتاب لوڈ ہو رہی ہے... ${loaded} / ${total}`, false);
+          return snap.data().data;
+        })
+      );
+      const parts = await Promise.all(promises);
+      const blob = base64ToBlob(parts.join(""), "application/pdf");
+      // حفظ في ذاكرة المتصفح للمرات القادمة
+      setCachedPdfBlob(book.id, blob);
+      return URL.createObjectURL(blob);
     }
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
     let currentPdfDoc = null;
+    let currentPdfBookId = null;
     let currentPdfPage = 1;
     let currentPdfScale = 1.25;
     let pdfRenderTask = null;
@@ -923,6 +1001,7 @@
         sliderEl.max = total;
         sliderEl.value = currentPdfPage;
       }
+      if (currentPdfBookId) savePdfPage(currentPdfBookId, currentPdfPage);
     }
 
     async function renderPdfPage(num) {
@@ -1028,24 +1107,31 @@
       const loadingEl = document.getElementById("pdf-viewer-loading");
       const canvasEl = document.getElementById("pdf-canvas");
 
+      currentPdfBookId = book.id;
       titleEl.textContent = book.title;
       metaEl.textContent = `${book.author || ''} • ${book.sizeLabel || ''}`;
       currentPdfFilename = book.filename || (book.title.replace(/[^\w؀-ۿ-]+/g, "_") + ".pdf");
-      loadingEl.textContent = "کتاب کے صفحات لوڈ ہو رہے ہیں...";
+      loadingEl.textContent = "کتاب تیار کی جا رہی ہے...";
       loadingEl.classList.remove("hidden");
       canvasEl.classList.add("hidden");
       modal.classList.remove("hidden");
 
       try {
         if (currentPdfBlobUrl) URL.revokeObjectURL(currentPdfBlobUrl);
-        currentPdfBlobUrl = await fetchPdfBlobUrl(book);
+        currentPdfBlobUrl = await fetchPdfBlobUrl(book, (msg) => {
+          loadingEl.textContent = msg;
+        });
         if (window.pdfjsLib) {
           currentPdfDoc = await pdfjsLib.getDocument(currentPdfBlobUrl).promise;
-          currentPdfPage = 1;
+          const savedPage = getSavedPdfPage(book.id);
+          currentPdfPage = Math.min(Math.max(1, savedPage), currentPdfDoc.numPages);
           currentPdfScale = window.innerWidth < 640 ? 1.0 : 1.35;
           loadingEl.classList.add("hidden");
           canvasEl.classList.remove("hidden");
-          await renderPdfPage(1);
+          await renderPdfPage(currentPdfPage);
+          if (currentPdfPage > 1) {
+            showToast(`پچھلے صفحہ نمبر ${currentPdfPage} سے کھولی گئی`);
+          }
         } else {
           loadingEl.textContent = "PDF ریڈر لوڈ نہیں ہوا — ڈاؤن لوڈ بٹن استعمال کریں۔";
         }
@@ -1459,9 +1545,19 @@
                     الشيخ الرئيسي: <span class="font-bold text-emeraldDeep">${tr.root}</span>
                   </div>
                 </div>
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl rahimia-bg border-2 border-goldAntique/40 text-goldLight flex flex-col items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
-                  <span class="text-2xl sm:text-3xl leading-none">🌳</span>
-                  <span class="text-[9px] font-tajawal font-bold mt-1">عرض</span>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl rahimia-bg border-2 border-goldAntique/50 text-goldLight flex flex-col items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
+                  <svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-9 sm:h-9 text-goldAntique" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="24" cy="10" r="4.5" fill="rgba(196,169,98,0.28)"/>
+                    <path d="M24 14.5v8"/>
+                    <path d="M12 22.5h24"/>
+                    <path d="M12 22.5v6"/>
+                    <path d="M24 22.5v6"/>
+                    <path d="M36 22.5v6"/>
+                    <circle cx="12" cy="33" r="4" fill="rgba(196,169,98,0.18)"/>
+                    <circle cx="24" cy="33" r="4" fill="rgba(196,169,98,0.18)"/>
+                    <circle cx="36" cy="33" r="4" fill="rgba(196,169,98,0.18)"/>
+                  </svg>
+                  <span class="text-[9px] font-tajawal font-bold mt-0.5 text-goldLight">مشجر</span>
                 </div>
               </button>
             `;
