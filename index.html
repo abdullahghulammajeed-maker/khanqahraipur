@@ -390,7 +390,7 @@
         </div>
         <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-indigoDeep text-ivory text-xs font-tajawal font-bold no-print">طباعة / PDF</button>
       </div>
-      <div id="trees-container" class="space-y-8"></div>
+      <div id="trees-container" class="space-y-4"></div>
     </section>
 
     <!-- VIEW: DIGITAL LIBRARY (PDF) -->
@@ -742,10 +742,10 @@
         title: "شجرۂ اسناد: صحیح بخاری (حضرت شاہ عبد الجلیل رائے پوری)",
         root: "حضرت شاہ عبد الجلیل رائے پوری",
         layers: [
-          ["مولانا محمد زکریا کاندھلوی", "مولانا عبد الرحمن کامل پوری", "مولانا عبد اللطیف پورقاضوی"],
-          ["مولانا خلیل احمد سہارنپوری", "شیخ الہند محمود حسن دیوبندی", "مولانا رشید احمد گنگوہی"],
-          ["شاہ عبد الغنی مجددی", "شاہ محمد اسحاق دہلوی", "شاہ عبد العزیز دہلوی"],
-          ["شاہ ولی اللہ دہلوی", "شیخ ابو طاہر مدنی", "شیخ حسن العجیمی"]
+          "مولانا محمد زکریا کاندھلوی, مولانا عبد الرحمن کامل پوری, مولانا عبد اللطیف پورقاضوی",
+          "مولانا خلیل احمد سہارنپوری, شیخ الہند محمود حسن دیوبندی, مولانا رشید احمد گنگوہی",
+          "شاہ عبد الغنی مجددی, شاہ محمد اسحاق دہلوی, شاہ عبد العزیز دہلوی",
+          "شاہ ولی اللہ دہلوی, شیخ ابو طاہر مدنی, شیخ حسن العجیمی"
         ]
       }
     ];
@@ -1290,24 +1290,82 @@
       if (ul) ul.innerHTML = getSources().map(s => `<li>${s}</li>`).join("");
     }
 
+    // ================= COMPACT MAGAZINE-STYLE ISNAD TREES =================
     function renderTrees() {
-      const box = document.getElementById("trees-container"); if (!box) return;
+      const box = document.getElementById("trees-container");
+      if (!box) return;
       const trees = getTrees();
-      if (!trees.length) { box.innerHTML = `<div class="text-center py-12 surface-card rounded-3xl border">—</div>`; return; }
-      box.innerHTML = trees.map(tr => `
-        <div class="surface-card rounded-3xl p-6 sm:p-8 border text-center overflow-x-auto">
-          <h3 class="font-amiri text-2xl font-bold mb-6">${tr.title}</h3>
+      if (!trees.length) {
+        box.innerHTML = `<div class="text-center py-12 surface-card rounded-3xl border text-muted-dyn text-sm">—</div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="surface-card rounded-3xl border overflow-hidden divide-y divide-indigoDeep/10">
+          ${trees.map((tr) => {
+            const layerCount = (tr.layers || []).length;
+            return `
+              <button onclick="openTreeModal('${tr.id}')" class="w-full text-start p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-goldAntique/10 transition group">
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="text-[10px] sm:text-[11px] font-tajawal font-bold tracking-wider text-goldAntique uppercase">
+                    سلسلة إسناد • ${layerCount} طبقات
+                  </div>
+                  <h3 class="font-amiri text-xl sm:text-2xl font-bold leading-snug group-hover:text-goldAntique transition truncate">
+                    ${tr.title}
+                  </h3>
+                  <div class="text-xs sm:text-sm text-muted-dyn font-tajawal">
+                    الشيخ الرئيسي: <span class="font-bold text-emeraldDeep">${tr.root}</span>
+                  </div>
+                </div>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl rahimia-bg border-2 border-goldAntique/40 text-goldLight flex flex-col items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
+                  <span class="text-2xl sm:text-3xl leading-none">🌳</span>
+                  <span class="text-[9px] font-tajawal font-bold mt-1">عرض</span>
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function openTreeModal(treeId) {
+      const tr = getTrees().find(x => x.id === treeId);
+      if (!tr) return;
+      currentReadingId = null;
+      document.getElementById("rd-tag").textContent = "شجرۂ اسناد • " + (tr.layers || []).length + " طبقات";
+      document.getElementById("rd-title").textContent = tr.title;
+      document.getElementById("rd-meta").textContent = "الشيخ الرئيسي: " + tr.root;
+      document.getElementById("rd-img").classList.add("hidden");
+      document.getElementById("rd-dl-img-btn").classList.add("hidden");
+
+      const bodyEl = document.getElementById("rd-body");
+      bodyEl.innerHTML = `
+        <div class="text-center overflow-x-auto py-4">
           <div class="inline-block min-w-full">
-            <div class="inline-block px-6 py-3 rounded-2xl rahimia-bg text-ivory border-2 border-goldAntique font-amiri text-xl font-bold shadow-md">${tr.root}</div>
-            ${(tr.layers || []).map(layer => `
-              <div class="tree-line"></div>
-              <div class="flex flex-wrap justify-center gap-3">
-                ${layer.map(node => `<div class="px-4 py-2.5 rounded-2xl surface-soft border-2 border-goldAntique/50 font-amiri text-base sm:text-lg font-bold shadow-sm">${node}</div>`).join("")}
-              </div>
-            `).join("")}
+            <div class="inline-block px-6 py-3 rounded-2xl rahimia-bg text-ivory border-2 border-goldAntique font-amiri text-xl font-bold shadow-md">
+              ${tr.root}
+            </div>
+            ${(tr.layers || []).map(layer => {
+              const nodes = Array.isArray(layer)
+                ? layer
+                : String(layer).split(",").map(s => s.trim()).filter(Boolean);
+              return `
+                <div class="tree-line"></div>
+                <div class="flex flex-wrap justify-center gap-3">
+                  ${nodes.map(node => `
+                    <div class="px-4 py-2.5 rounded-2xl surface-soft border-2 border-goldAntique/50 font-amiri text-base sm:text-lg font-bold shadow-sm">
+                      ${node}
+                    </div>
+                  `).join("")}
+                </div>
+              `;
+            }).join("")}
           </div>
         </div>
-      `).join("");
+      `;
+
+      if (typeof pushModalState === "function") pushModalState();
+      document.getElementById("reader-modal").classList.remove("hidden");
     }
 
     // ================= GLOBAL SEARCH =================
@@ -1326,7 +1384,7 @@
         html += `<button onclick="closeGlobalSearch(); openPdfViewer('${b.id}')" class="w-full text-start p-3 rounded-xl surface-soft border hover:border-goldAntique block"><div class="text-[11px] text-goldAntique font-bold">کتاب PDF</div><div class="font-bold text-sm">${b.title}</div></button>`;
       });
       getTrees().filter(t => JSON.stringify(t).toLowerCase().includes(q)).forEach(t => {
-        html += `<button onclick="closeGlobalSearch(); navigate('chains')" class="w-full text-start p-3 rounded-xl surface-soft border hover:border-goldAntique block"><div class="text-[11px] text-goldAntique font-bold">شجرۂ اسناد</div><div class="font-bold text-sm">${t.title}</div></button>`;
+        html += `<button onclick="closeGlobalSearch(); openTreeModal('${t.id}')" class="w-full text-start p-3 rounded-xl surface-soft border hover:border-goldAntique block"><div class="text-[11px] text-goldAntique font-bold">شجرۂ اسناد</div><div class="font-bold text-sm">${t.title}</div></button>`;
       });
       box.innerHTML = html || `<div class="text-xs text-muted-dyn text-center py-6">کوئی نتیجہ نہیں ملا۔</div>`;
     }

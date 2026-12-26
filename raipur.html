@@ -1164,23 +1164,34 @@
       loadAdminMessages();
     }
     function editTree(id) {
-      const tr = getTrees().find(x => x.id === id); if (!tr) return;
+      const tr = getTrees().find(x => x.id === id);
+      if (!tr) return;
       document.getElementById("edit-tree-id").value = tr.id;
       document.getElementById("tree-title").value = tr.title;
       document.getElementById("tree-root").value = tr.root;
-      document.getElementById("tree-layers").value = (tr.layers || []).map(l => l.join(", ")).join("\n");
+      document.getElementById("tree-layers").value = (tr.layers || [])
+        .map(l => Array.isArray(l) ? l.join(", ") : l)
+        .join("\n");
     }
     function clearTreeForm() { ["edit-tree-id","tree-title","tree-root","tree-layers"].forEach(i => document.getElementById(i).value = ""); }
     function saveTree() {
       const id = document.getElementById("edit-tree-id").value || ("tree-" + Date.now());
       const title = document.getElementById("tree-title").value.trim();
       const root = document.getElementById("tree-root").value.trim();
-      const layers = document.getElementById("tree-layers").value.split("\n").map(l => l.split(",").map(s => s.trim()).filter(Boolean)).filter(l => l.length);
+      // تحويل كل طبقة إلى نص مفصول بفاصلة لأن Firestore يمنع المصفوفات المتداخلة (Nested Arrays)
+      const layers = document.getElementById("tree-layers").value
+        .split("\n")
+        .map(l => l.trim())
+        .filter(Boolean);
       if (!title || !root) return showToast("أدخل عنوان المشجرة واسم الشيخ الرئيسي");
-      const list = getTrees(); const obj = { id, title, root, layers };
+      const list = getTrees();
+      const obj = { id, title, root, layers };
       const idx = list.findIndex(x => x.id === id);
       if (idx >= 0) list[idx] = obj; else list.push(obj);
-      setTrees(list); clearTreeForm(); renderAdminTreesList(); showToast("تم حفظ المشجرة سحابياً!");
+      setTrees(list);
+      clearTreeForm();
+      renderAdminTreesList();
+      showToast("تم حفظ المشجرة سحابياً!");
     }
     function deleteTree(id) { if (!confirm("حذف هذه المشجرة؟")) return; setTrees(getTrees().filter(x => x.id !== id)); renderAdminTreesList(); }
     function addSource() {
