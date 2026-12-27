@@ -117,7 +117,7 @@ export default async function Page({
   const seal = /^data:image\/(png|jpeg|webp);base64,/.test(displayLogo) ? displayLogo : '/seal.jpg';
   function content() {
     if (item) return <Reader lang={lang} item={item} />;
-    if (type === 'contact') return <Contact lang={lang} contact={contact} live={enabled} local={localEnabled()}/>;
+    if (type === 'contact') return <Contact lang={lang} contact={contact} live={enabled && process.env.NEXT_PUBLIC_STUDIO_ENABLED === 'true'} local={localEnabled()}/>;
     if (type === 'studio') return <Studio local={localEnabled()} lang={lang} report={summarize(items)} />;
     if (type === 'saved') return <Saved lang={lang} />;
     return <EntryList items={items} type={type} lang={lang} t={t} href={href} />;
