@@ -1,0 +1,47 @@
+'use client'
+
+import {useEffect, useState} from 'react'
+import {getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, browserSessionPersistence, setPersistence} from 'firebase/auth'
+import {app} from '../../lib/database'
+import {loadArchive} from '../../lib/firebase/archive'
+import {saveEntry, saveProfile, countMessages, upload, messages, removeMessage} from '../../lib/firebase/studio'
+import {words} from '../../lib/text'
+import Workspace from './Workspace'
+
+const auth = getAuth(app)
+const api = {loadArchive:()=>loadArchive(true), saveEntry, saveProfile, upload, messages, removeMessage}
+
+export default function Admin({lang}) {
+  const t = words(lang)
+  const [data, setData] = useState(null)
+  const [status, setStatus] = useState('')
+
+  useEffect(() => onAuthStateChanged(auth, async user => {
+    setData(null)
+    if (!user) return
+    try {
+      const token = await user.getIdTokenResult(true)
+      if (token.claims.admin !== true || !user.emailVerified || token.signInProvider !== 'google.com') {
+        await signOut(auth)
+        setStatus(t.locked)
+        return
+      }
+      const [initial, messages] = await Promise.all([api.loadArchive(), countMessages().catch(() => null)])
+      if (auth.currentUser === user) setData({initial, messages})
+    } catch {
+      setStatus(t.error)
+    }
+  }), [lang])
+
+  async function login() {
+    try {
+      setStatus(t.loading)
+      await setPersistence(auth, browserSessionPersistence)
+      await signInWithPopup(auth, new GoogleAuthProvider())
+    } catch {
+      setStatus(t.error)
+    }
+  }
+  if (data) return <Workspace {...data} lang={lang} t={t} api={api} logout={() => {setStatus(''); signOut(auth)}}/>
+  return <div className="panel"><button onClick={login}>{t.login}</button><p role="status">{status}</p></div>
+}

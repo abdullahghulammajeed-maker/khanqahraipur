@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function admin() {
+   return request.auth != null
+    && request.auth.token.email_verified == true
+    && request.auth.token.firebase.sign_in_provider == "google.com"
+    && request.auth.token.admin == true;
+  }
+  match /site_data/khanqah_raipur_main { allow get: if true; }
+  match /pdf_chunks/{chunk} { allow get: if true; }
+  match /entries/{id} {
+   allow read: if true;
+   allow create,update: if admin() && request.resource.data.id == id
+    && id.matches('[a-zA-Z0-9_-]{1,140}')
+    && request.resource.data.updated is int
+    && (request.resource.data.get('deleted',false) == true
+     || request.resource.data.type in ['biographies','research','trees','books','gallery','sources']);
+  }
+  match /publication/profile {
+   allow get: if true;
+   allow create,update: if admin() && request.resource.data.keys().hasOnly(['settings','contact','logo']);
+  }
+  match /drafts/{id} { allow read,write: if admin(); }
+  match /messages/{id} {
+   function valid(field, max) {
+    let value = request.resource.data[field];
+    return value is string && value.size() > 0 && value.size() <= max;
+   }
+   allow create: if request.resource.data.keys().hasOnly(['name','contact','subject','body','createdAt'])
+     && valid('name',100) && valid('contact',200) && valid('subject',200)
+     && valid('body',4000) && valid('createdAt',32);
+   allow read,delete: if admin();
+  }
+ }
+}

@@ -1,0 +1,105 @@
+.share-trigger, .quick-actions button {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--green);
+}
+.share-sheet { width: min(92%, 490px); color: var(--ink); font-size: 1.05rem; }
+.share-sheet .actions { margin-top: 1rem; }
+.share-sheet .actions a { text-decoration: underline; text-underline-offset: .2rem; }
+.share-sheet .panel button { background: #155449; color: white; }
+.share-sheet .panel p { font-size: inherit; }
+.entry-wrap {
+  display: flex;
+  flex-direction: column;
+  background: #fffefa;
+  border: 1px solid #e2dfd5;
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.entry-wrap .entry { border: none; flex: 1; background: transparent; box-shadow: none; }
+.entry-wrap:focus-within, .entry-wrap:hover { border-color: #be9c62; }
+.entry-cover { width: min(25%, 135px); max-height: 180px; object-fit: contain; border-radius: 12px; }
+.entry[data-section="gallery"] { flex-wrap: wrap; }
+.entry[data-section="gallery"] .entry-cover { width: 100%; max-height: 360px; }
+.quick-actions { display: flex; align-items: center; gap: .7rem; border-top: 1px solid var(--line); margin-inline: 1rem; padding-block: .35rem; }
+.quick-actions > button { font-size: .95rem; border: none; }
+.quick-actions > [aria-pressed=true] { background: var(--lavender); color: var(--indigo); }
+.contact-layout { display: grid; grid-template-columns: 2fr 3fr; gap: clamp(1rem,5vw,4rem); align-items: start; }
+.contact-layout aside { padding: 1.75rem 0; }
+.contact-layout .actions { margin-block: 1rem; }
+input[type=checkbox] { width: 1.3rem; min-height: 1.3rem; vertical-align: middle; }
+.studio-tabs { position: static; }
+.entry-preview { margin-block: 1rem; white-space: pre-line; }
+.entry-preview img { max-height: 260px; }
+@media(max-width: 760px) {
+  .utility-row { gap: .65rem; justify-content: space-between; font-size: .92rem; }
+  .utility-row > select { margin: 0; max-width: 8rem; }
+  .daily-links { max-width: 100%; gap: .45rem; }
+  .daily-links .button { font-size: .98rem; }
+  .contact-layout { grid-template-columns: 1fr; gap: .2rem; }
+  .contact-layout aside { padding: .6rem 0; }
+  .entry-cover { max-width: 90px; }
+  .entry[data-section="gallery"] .entry-cover { max-width: 100%; }
+}
+
+html[data-theme=sepia] {
+  --paper: #f1e4c8;
+  --surface: #fbf0d7;
+  --raised: #f8edcf;
+  --ink: #46351e;
+  --muted: #66523b;
+  --indigo: #4c3850;
+  --green: #345747;
+  --gold: #7f4e12;
+  --line: #d8c7a6;
+  --lavender: #e6d7cb;
+  --wash: #ebdbb9;
+}
+
+html[data-theme=dark] {
+  color-scheme: dark;
+  --paper: #161720;
+  --surface: #20232e;
+  --raised: #292c38;
+  --ink: #edece4;
+  --muted: #c0c3ce;
+  --indigo: #e0d7ff;
+  --green: #a5dbcb;
+  --gold: #e5c080;
+  --line: #434555;
+  --lavender: #3c3751;
+  --wash: #303443;
+}
+html:is([data-theme=dark],[data-theme=sepia]) :is(header, .entry-wrap, .entry, .result, .panel, fieldset, blockquote, .daily, .shortcut-grid a, .metrics > div, .tree span, .tree strong, .share-sheet) {
+  background: var(--surface);
+  border-color: var(--line);
+}
+html:is([data-theme=dark],[data-theme=sepia]) :is(input, textarea, select:not(.utility-row select), .pdf, .tree li summary, .tree summary, .dashboard thead, .methodology, footer) {
+  background: var(--raised);
+  color: var(--ink);
+  border-color: var(--line);
+}
+html:is([data-theme=dark],[data-theme=sepia]) :is(.footer-columns p, .prose .lead) { color: var(--muted); }
+html:is([data-theme=dark],[data-theme=sepia]) article {
+  --sheet: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+html[data-theme=dark] article[data-sepia=true] { --sheet: #302925; }
+html[data-theme=sepia] article[data-sepia=true] { --sheet: #fff7e6; }
+html:is([data-theme=dark],[data-theme=sepia]) :is(.entry small,.shortcut-grid svg,.result:hover,.entry:hover,.shortcut-grid a:hover) {
+  color: var(--ink);
+  background: var(--wash);
+}
+html[data-theme=dark] :is(button, .button):not(.outline,.search,.share-trigger,.reading-controls button,.utility-row button,.quick-actions button,.hero .button) {
+  background: #236457;
+  border-color: #487e72;
+  color: #fff;
+}
+html[data-theme=dark] .utilities { background: #29253e; }
+html[data-theme=dark] .reading-controls button { color: var(--ink); }
+html[data-theme=dark] .hero .button:hover { color: #29243e; }
+html[data-theme=dark] header { border-top-color: var(--line); }
+html[data-theme=dark] :is(.button.outline,.search,.share-trigger,.quick-actions button):hover { color: #fff; }
+html:is([data-theme=dark],[data-theme=sepia]):has([data-focus=true]) body { background: var(--paper); }
+
