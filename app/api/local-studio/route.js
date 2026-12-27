@@ -36,6 +36,7 @@ export async function POST(request) {
       return response
     }
     if (!active(token)) return denied()
+    if (action === 'session') return NextResponse.json({signedIn:true})
     if (action !== 'read') {
       saveLocal(action, data)
       revalidatePath('/', 'layout')

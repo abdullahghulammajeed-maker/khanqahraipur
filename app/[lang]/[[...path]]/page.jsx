@@ -17,6 +17,7 @@ import Hero from '../../../components/archive/Hero';
 import EntryList from '../../../components/archive/EntryList';
 import { Saved } from '../../../components/archive/Search';
 import Reader from '../../../components/archive/Reader';
+import { studioPages } from '../../../lib/studio-pages.mjs'
 import Studio from '../../../components/studio/Studio';
 
 export const revalidate = 60;
@@ -45,7 +46,7 @@ async function context(params) {
     logo
   } = await archive();
   const item = items.find(i => i.id === id && i.type === type);
-  if (path.length > 2 || path.length && !pages.includes(type) || id && !item) notFound();
+  if (path.length > 2 || path.length && !pages.includes(type) || id && !item && !(type === 'studio' && studioPages.includes(id))) notFound();
   const t = words(lang);
   t.brand = settings[{
     ur: 'brandUr',

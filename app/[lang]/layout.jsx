@@ -10,6 +10,7 @@ import '../../styles/footer.css';
 import '../../styles/dashboard.css';
 import '../../styles/features.css'
 import '../../styles/masthead.css'
+import { localEnabled } from '../../lib/local-archive.mjs'
 import Header from '../../components/layout/Header'
 import { archive } from '../../lib/server'
 import { words } from '../../lib/text'
@@ -45,7 +46,7 @@ export default async function Layout({
       <link rel="icon" href="/seal-icon.webp"/>
       <script dangerouslySetInnerHTML={{__html:bootstrap}}/></head>
     <body id="top" suppressHydrationWarning>
-      <Header seal={seal} lang={lang} audio={settings.audio || {}} brand={brand}/>
+      <Header local={localEnabled()} seal={seal} lang={lang} audio={settings.audio || {}} brand={brand}/>
       {children}
     </body>
   </html>

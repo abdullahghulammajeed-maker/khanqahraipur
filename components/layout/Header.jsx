@@ -8,11 +8,37 @@ import {Search} from '../archive/Search'
 import Share from './Share'
 import Utilities from './Utilities'
 
-export default function Header({lang, brand, seal, audio}) {
+export default function Header({local, lang, brand, seal, audio}) {
   const pathname = usePathname()
   const section = pathname.split('/')[2] || 'home'
   const t = words(lang)
   const [menu, open] = useState('')
+  const [signedIn, setSignedIn] = useState(false)
+  useEffect(() => {
+    let disposed = false
+    let unsubscribe
+    async function check() {
+      if (local) {
+        const res = await fetch('/api/local-studio', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({action:'session'})
+        })
+        if (!disposed) setSignedIn(res.ok)
+      } else if (process.env.NEXT_PUBLIC_ARCHIVE_LIVE === 'true' && process.env.NEXT_PUBLIC_STUDIO_ENABLED === 'true') {
+        const {getAuth, onAuthStateChanged} = await import('firebase/auth')
+        const {app} = await import('../../lib/database')
+        if (!disposed) unsubscribe = onAuthStateChanged(getAuth(app), user => setSignedIn(!!user))
+      }
+    }
+    const refresh = () => check().catch(() => setSignedIn(false))
+    refresh()
+    if (local) window.addEventListener('studio-session', refresh)
+    return () => {
+      disposed = true
+      unsubscribe?.()
+      window.removeEventListener('studio-session', refresh)
+    }
+  }, [local, pathname])
   const area = useRef(null)
   const href = key => '/' + lang + (key === 'home' ? '' : '/' + key)
   const toggle = key => open(current => current === key ? '' : key)
@@ -52,7 +78,7 @@ export default function Header({lang, brand, seal, audio}) {
         <button className="language-toggle" aria-expanded={menu==='language'} onClick={()=>toggle('language')}>
           {names[lang]} <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="currentColor" strokeWidth="1.5" fill="none"/></svg>
         </button>
-        <Link className="session-link" href={href('studio')} prefetch={false}>{t.signIn}</Link>
+        <Link className="session-link" href={href('studio')} prefetch={false}>{signedIn ? t.studio : t.signIn}</Link>
         <button aria-label={t.menu} title={t.menu} aria-expanded={menu==='links'} onClick={()=>toggle('links')}>
           <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round">
             <path d={menu==='links'?'M5 5l14 14M19 5L5 19':'M3 5h18M3 12h18M3 19h18'}/>
@@ -65,7 +91,7 @@ export default function Header({lang, brand, seal, audio}) {
         <div className="menu-primary">{primary.map(link)}</div>
         {more.map(link)}
         <Share lang={lang} title={brand} home/>
-        <Link className="session-link" href={href('studio')}>{t.signIn}</Link>
+        <Link className="session-link" href={href('studio')}>{signedIn ? t.studio : t.signIn}</Link>
       </div>}
     </div>
   </header>

@@ -16,12 +16,12 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
   const t = words(lang)
   const [theme,setTheme] = useState('light')
   const [playing,setPlaying] = useState(false)
-  const [local,setLocal] = useState('')
+
   const [failed,setFailed] = useState(false)
   const player = useRef(null)
-  const source = local ? {url:local} : audioSource(audio.url)
+  const source = audioSource(audio.url)
   useEffect(()=>setTheme(document.documentElement.dataset.theme || 'light'),[])
-  useEffect(()=>()=>{ if(local) URL.revokeObjectURL(local) },[local])
+
 
   function select(value) {
     setTheme(value)
@@ -47,7 +47,7 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
     </button>
     {menu==='theme' && <div className="float-panel mode-list">
       {['light','sepia','dark'].map(mode=><button key={mode} onClick={()=>select(mode)} aria-pressed={theme===mode}>
-        <DisplayIcon mode={mode}/>{t[mode]}{mode===theme && <span>✓</span>}
+        <DisplayIcon mode={mode}/>{t[mode]}{mode===theme && <span>âœ“</span>}
       </button>)}
     </div>}
     {playing && <div className="float-panel player-panel" hidden={menu!=='audio'}>
@@ -56,12 +56,7 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
         onLoadedMetadata={()=>{player.current.volume=Math.max(0,Math.min(1,Number(audio.volume ?? 45)/100))}}
         onError={()=>setFailed(true)}/>}
       {(!source || failed) && <p role="alert">{t.error}</p>}
-      {source?.id && <a href={'https://youtu.be/'+source.id} target="_blank" rel="noopener noreferrer">{t.open} ↗</a>}
-      <label>{t.localAudio}<input type="file" accept="audio/*" onChange={e=>{
-        const file = e.target.files[0]
-        if(file){setLocal(URL.createObjectURL(file));setFailed(false)}
-      }}/></label>
-      {local && <button onClick={()=>{setLocal('');setFailed(false)}}>{t.resetAudio}</button>}
+      {source?.id && <a href={'https://youtu.be/'+source.id} target="_blank" rel="noopener noreferrer">{t.open} â†—</a>}
     </div>}
   </>
 }

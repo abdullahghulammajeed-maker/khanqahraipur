@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { studioPages } from '../../lib/studio-pages.mjs'
+import { usePathname, useRouter } from 'next/navigation'
 import { summarize } from '../../lib/reports.mjs'
 import Inbox from './Inbox'
 import Backup from './Backup'
@@ -26,7 +28,11 @@ export default function Workspace({ lang, t, initial, api, logout, messages }) {
   const [edit, setEditing] = useState(null)
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
-  const [tab, setTab] = useState('dashboard')
+  const base = '/' + lang + '/studio'
+  const tab = usePathname().split('/')[3] || 'dashboard'
+  function setTab(next) {
+    if (next !== tab) window.history.pushState(null, '', base + '/' + next)
+  }
 
   async function run(fn) {
     setBusy(true)
@@ -67,19 +73,17 @@ export default function Workspace({ lang, t, initial, api, logout, messages }) {
       deleted: true
     }))} />;
   }
-  return <>
-    <p role="status">{busy ? t.loading : status}</p>
-
-      <div className="actions toolbar studio-tabs">
-        {['dashboard', 'edit', 'messages', 'settings', 'ocr', 'quote', 'backup'].map(k => <button key={k} aria-pressed={tab === k} onClick={() => {
-          setTab(k);
-          setStatus('');
-        }}>
-          {t[k]}
-        </button>)}
-        <button onClick={logout}>{t.logout}</button>
-      </div>
-
-    {panel()}
-  </>
+  return <div className="studio-layout">
+    <nav className="studio-tabs" aria-label={t.studio}>
+      {studioPages.map(k => <Link key={k} href={base + '/' + k}
+        aria-current={tab === k ? 'page' : undefined} onClick={() => setStatus('')}>
+        {t[k]}
+      </Link>)}
+      <button onClick={logout}>{t.logout}</button>
+    </nav>
+    <div className="studio-body" key={tab === 'quote' ? 'ocr' : tab}>
+      <p role="status">{busy ? t.loading : status}</p>
+      {panel()}
+    </div>
+  </div>
 }

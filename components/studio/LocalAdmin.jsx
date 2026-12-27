@@ -43,6 +43,7 @@ export default function LocalAdmin({ lang }) {
     setError(false)
     try {
       setInitial(await request('login', code))
+      window.dispatchEvent(new Event('studio-session'))
     } catch {
       setError(true)
     } finally {
@@ -53,6 +54,7 @@ export default function LocalAdmin({ lang }) {
   async function signOut() {
     await request('logout')
     setInitial(null)
+    window.dispatchEvent(new Event('studio-session'))
   }
 
   return <>
