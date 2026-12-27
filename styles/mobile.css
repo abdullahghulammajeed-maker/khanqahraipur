@@ -1,0 +1,57 @@
+@media(max-width:760px) {
+
+  body {
+    font-size: 17px;
+  }
+
+  .bar {
+    gap: .55rem;
+  }
+
+  .brand {
+    width: 100%;
+    font-size: 1.35rem;
+  }
+
+  .brand img {
+    width: 44px;
+    height: 44px;
+  }
+
+  nav {
+    gap: .1rem;
+    font-size: 16px;
+    justify-content: center;
+  }
+
+  nav a { padding: .25rem .6rem; }
+
+  .actions,.result {
+    gap: .65rem;
+  }
+
+
+
+  button,.button {
+    padding: .35rem .75rem;
+  }
+
+  .result {
+    display: block;
+  }
+
+  .langs a {
+    padding: 2px 6px;
+  }
+
+  .prose {
+    overflow-wrap: anywhere;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    z-index: 1;
+  }
+}

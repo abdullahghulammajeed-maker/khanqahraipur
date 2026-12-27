@@ -1,0 +1,113 @@
+.shortcuts, .dashboard {
+  margin-block: 1.8rem;
+}
+
+.shortcuts .bar, .dashboard .bar {
+  padding-block: .35rem;
+}
+
+.shortcut-grid, .metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+  margin-block: .75rem;
+}
+
+.shortcut-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.shortcut-grid a, .metrics > div {
+  background: #fffef9;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.shortcut-grid a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .5rem;
+}
+
+.shortcut-grid a:hover {
+  border-color: var(--gold);
+  box-shadow: 0 6px 16px #2c264410;
+}
+
+.shortcut-grid svg {
+  box-sizing: content-box;
+  padding: .55rem;
+  background: #e5f0e9;
+  border-radius: 14px;
+  color: var(--green);
+}
+
+.shortcut-grid a:nth-child(3n+2) svg { background: var(--lavender); color: var(--indigo); }
+.shortcut-grid a:nth-child(3n) svg { background: #faf0db; color: var(--gold); }
+
+.shortcut-grid span {
+  grid-column: 1 / -1;
+}
+
+.shortcut-grid strong, .metrics strong {
+  display: block;
+  color: var(--gold);
+  font-size: 1.65rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-block: 1.5rem;
+}
+
+.dashboard td, .dashboard th {
+  padding: .6rem;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+}
+
+.dashboard thead {
+  background: #eeeadd;
+}
+
+.methodology {
+  margin-top: 2.5rem;
+  padding: clamp(1rem, 4vw, 2.6rem);
+  border-radius: 28px;
+  color: var(--indigo);
+  border: 1px solid #ded6e6;
+  background: linear-gradient(115deg, #eeebf5, #fcf6e9);
+  text-align: center;
+}
+
+.methodology p {
+  max-width: 65ch;
+  margin: .8rem auto;
+}
+
+.methodology a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+
+@media(max-width: 950px) {
+  .shortcut-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media(max-width: 540px) {
+  .shortcut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard table, .metrics { font-size: .9rem; }
+  .dashboard td, .dashboard th { padding: .35rem .18rem; }
+  .metrics > div { padding: .55rem; }
+  .metrics { gap: .35rem; }
+  header .langs { order: 3; width: 100%; justify-content: center; }
+  header .brand { width: auto; }
+  header .bar { justify-content: space-between; }
+  header .search, header .sign-in { padding: .3rem .65rem; }
+}

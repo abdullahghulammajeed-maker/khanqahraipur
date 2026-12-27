@@ -1,0 +1,77 @@
+.wrap {
+    width: min(1100px,92%);
+    margin: auto;
+}
+
+
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+a:hover,summary:hover {
+    color: var(--gold);
+}
+
+:focus-visible {
+    outline: 3px solid #ba822e;
+    outline-offset: 3px;
+}
+
+.bar,.brand,nav,.langs,.actions,.button,button {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.bar {
+    padding: 18px 0;
+    justify-content: space-between;
+}
+
+.brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+    margin-inline-end: auto;
+    gap: .7rem;
+}
+
+.brand img {
+    border-radius: 50%;
+    transform: scale(1.16);
+}
+
+main {
+    min-height: 70vh;
+    padding-bottom: 5rem;
+}
+
+button,.button {
+    font: inherit;
+    cursor: pointer;
+    justify-content: center;
+    gap: .5rem;
+    border: 1px solid var(--green);
+    border-radius: 15px;
+    background: var(--green);
+    color: white;
+    padding: .35rem 1.15rem;
+    min-height: 44px;
+}
+
+button:hover,.button:hover {
+    background: #103c33;
+    color: white;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.outline,.toolbar button,.search {
+    background: transparent;
+    color: var(--green);
+}

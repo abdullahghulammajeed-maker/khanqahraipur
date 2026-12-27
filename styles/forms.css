@@ -1,0 +1,70 @@
+dialog {
+    padding: 0;
+    border: 0;
+    width: min(92%,680px);
+    max-height: 85dvh;
+    color: inherit;
+    background: var(--paper);
+    border-radius: var(--radius);
+}
+
+dialog::backdrop {
+    background: #102d28aa;
+}
+
+body:has(dialog[open]) {
+    overflow: hidden;
+}
+
+.panel,fieldset,blockquote {
+    padding: clamp(1rem,3vw,2rem);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    min-width: 0;
+}
+
+.panel {
+    margin: 1rem 0;
+}
+
+dialog .panel {
+    margin: 0;
+}
+
+input,textarea,select {
+    width: 100%;
+    padding: .55rem;
+    font: inherit;
+    background: #fffefa;
+    color: inherit;
+    border: 1px solid #a3aea6;
+    border-radius: 12px;
+    min-height: 44px;
+}
+
+label,fieldset,cite {
+    display: block;
+    margin: .75rem 0;
+}
+
+textarea {
+    resize: vertical;
+}
+
+.pdf {
+    border-radius: 18px;
+    background: #e7e6dd;
+    text-align: center;
+    overflow: auto;
+    max-height: 78dvh;
+}
+
+.pdf canvas {
+    max-width: none;
+    vertical-align: top;
+}
+
+.actions input {
+    width: 5em;
+}

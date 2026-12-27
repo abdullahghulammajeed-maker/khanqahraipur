@@ -1,0 +1,37 @@
+
+:root {
+    --ink: #203731;
+    --indigo: #393458;
+    --lavender: #eeebf5;
+    --radius: 20px;
+    --green: #155449;
+    --gold: #93662b;
+    --line: #dadace;
+    --paper: #faf8f3;
+    --muted: #536863;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 18px/1.75 Georgia,serif;
+    overflow-wrap: anywhere;
+}
+
+:lang(ar) {
+    font-family: Amiri,'Traditional Arabic',serif;
+}
+
+:lang(ur) {
+    font-family: 'Noto Nastaliq Urdu',serif;
+    line-height: 2.5;
+}
+
+:lang(en) {
+    font-family: Georgia,serif;
+}

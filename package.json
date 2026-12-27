@@ -1,0 +1,12 @@
+{
+  "name":"khanqah-raipur","private":true,
+  "scripts":{
+    "dev":"node ops/local.mjs",
+    "dev:firebase":"node node_modules/next/dist/bin/next dev --webpack",
+    "build":"node node_modules/next/dist/bin/next build --webpack",
+    "start":"node node_modules/next/dist/bin/next start",
+    "test":"node --test tests/archive.mjs tests/local.mjs",
+    "verify":"node tests/rendered.mjs"
+  },
+  "dependencies":{"next":"16.2.9","react":"19.2.6","react-dom":"19.2.6","firebase":"12.14.0"}
+}
