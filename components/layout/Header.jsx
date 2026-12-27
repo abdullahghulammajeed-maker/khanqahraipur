@@ -17,17 +17,24 @@ export default function Header({local, lang, brand, seal, audio}) {
   useEffect(() => {
     let disposed = false
     let unsubscribe
+    let localUser = false
+    let googleUser = false
     async function check() {
       if (local) {
         const res = await fetch('/api/local-studio', {
           method: 'POST', headers: {'Content-Type':'application/json'},
           body: JSON.stringify({action:'session'})
         })
-        if (!disposed) setSignedIn(res.ok)
-      } else if (process.env.NEXT_PUBLIC_ARCHIVE_LIVE === 'true' && (process.env.NEXT_PUBLIC_STUDIO_ENABLED === 'true' || process.env.NODE_ENV === 'development')) {
+        localUser = res.ok && (await res.json()).signedIn
+        if (!disposed) setSignedIn(localUser || googleUser)
+      }
+      if (!disposed && !unsubscribe && process.env.NEXT_PUBLIC_ARCHIVE_LIVE === 'true' && (process.env.NEXT_PUBLIC_STUDIO_ENABLED === 'true' || process.env.NODE_ENV === 'development')) {
         const {getAuth, onAuthStateChanged} = await import('firebase/auth')
         const {app} = await import('../../lib/database')
-        if (!disposed) unsubscribe = onAuthStateChanged(getAuth(app), user => setSignedIn(!!user))
+        if (!disposed) unsubscribe = onAuthStateChanged(getAuth(app), user => {
+          googleUser = !!user
+          setSignedIn(localUser || googleUser)
+        })
       }
     }
     const refresh = () => check().catch(() => setSignedIn(false))

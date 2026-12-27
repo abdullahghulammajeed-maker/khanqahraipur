@@ -25,14 +25,14 @@ const api = {
   upload: async file => (await request('upload', file)).file
 }
 
-export default function LocalAdmin({ lang }) {
+export default function LocalAdmin({ lang, children }) {
   const t = words(lang)
   const [initial, setInitial] = useState(null)
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(true)
 
   useEffect(() => {
-    api.loadArchive().then(setInitial).catch(() => {}).finally(() => setBusy(false))
+    request('session').then(session => session.signedIn ? api.loadArchive() : null).then(setInitial).catch(() => {}).finally(() => setBusy(false))
   }, [])
 
   if (busy && !initial) return <p role="status">{<Spinner t={t}/>}</p>
@@ -72,5 +72,6 @@ export default function LocalAdmin({ lang }) {
         {error && <p role="alert">{t.invalid}</p>}
         <button disabled={busy}>{busy ? <Spinner t={t}/> : t.signIn}</button>
       </form>}
+    {!initial && children}
   </>
 }

@@ -7,12 +7,13 @@ import {app} from '../../lib/database'
 import {loadArchive} from '../../lib/firebase/archive'
 import {saveEntry, saveProfile, countMessages, upload, messages, removeMessage} from '../../lib/firebase/studio'
 import {words} from '../../lib/text'
+import LocalAdmin from './LocalAdmin'
 import Workspace from './Workspace'
 
 const auth = getAuth(app)
 const api = {loadArchive:()=>loadArchive(true), saveEntry, saveProfile, upload, messages, removeMessage}
 
-export default function Admin({lang}) {
+export default function Admin({lang, local}) {
   const t = words(lang)
   const [data, setData] = useState(undefined)
   const [status, setStatus] = useState('')
@@ -49,5 +50,6 @@ export default function Admin({lang}) {
   }
   if (data === undefined) return <p role="status">{<Spinner t={t}/>}</p>
   if (data) return <Workspace readOnly={process.env.NEXT_PUBLIC_STUDIO_ENABLED !== 'true'} {...data} lang={lang} t={t} api={api} logout={() => {setStatus(''); signOut(auth)}}/>
-  return <div className="panel"><button onClick={login}>{t.login}</button><p role="status">{status}</p></div>
+  const google = <div className="panel"><button onClick={login}>{t.login}</button><p role="status">{status}</p></div>
+  return local ? <LocalAdmin lang={lang}>{google}</LocalAdmin> : google
 }

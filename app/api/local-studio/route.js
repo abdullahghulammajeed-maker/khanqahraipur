@@ -36,8 +36,8 @@ export async function POST(request) {
       response.cookies.set(cookie, '', { path: '/api/local-studio', maxAge: 0 })
       return response
     }
+    if (action === 'session') return NextResponse.json({signedIn:active(token)})
     if (!active(token)) return denied()
-    if (action === 'session') return NextResponse.json({signedIn:true})
     if (action !== 'read') {
       saveLocal(action, data)
       revalidatePath('/', 'layout')

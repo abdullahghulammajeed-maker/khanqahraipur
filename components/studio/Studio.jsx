@@ -12,7 +12,7 @@ export default function Studio({ lang, report, local }) {
   const live = process.env.NEXT_PUBLIC_ARCHIVE_LIVE === 'true'
   if (!live && local) return <LocalAdmin lang={lang} />
   if (live && (process.env.NEXT_PUBLIC_STUDIO_ENABLED === 'true' || process.env.NODE_ENV === 'development')) {
-    return <Admin lang={lang} />
+    return <Admin lang={lang} local={local} />
   }
   return <>
     <div className="panel">
