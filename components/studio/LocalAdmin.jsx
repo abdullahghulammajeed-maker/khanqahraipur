@@ -34,6 +34,8 @@ export default function LocalAdmin({ lang }) {
     api.loadArchive().then(setInitial).catch(() => {}).finally(() => setBusy(false))
   }, [])
 
+  if (busy && !initial) return <p role="status">{t.loading}</p>
+
   async function signIn(event) {
     event.preventDefault()
     const form = event.currentTarget

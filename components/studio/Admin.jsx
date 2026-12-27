@@ -13,12 +13,15 @@ const api = {loadArchive:()=>loadArchive(true), saveEntry, saveProfile, upload, 
 
 export default function Admin({lang}) {
   const t = words(lang)
-  const [data, setData] = useState(null)
+  const [data, setData] = useState(undefined)
   const [status, setStatus] = useState('')
 
   useEffect(() => onAuthStateChanged(auth, async user => {
-    setData(null)
-    if (!user) return
+    if (!user) {
+      setData(null)
+      return
+    }
+    setData(undefined)
     try {
       const token = await user.getIdTokenResult(true)
       if (token.claims.admin !== true || !user.emailVerified || token.signInProvider !== 'google.com') {
@@ -29,6 +32,7 @@ export default function Admin({lang}) {
       const [initial, messages] = await Promise.all([api.loadArchive(), countMessages().catch(() => null)])
       if (auth.currentUser === user) setData({initial, messages})
     } catch {
+      setData(null)
       setStatus(t.error)
     }
   }), [lang])
@@ -42,6 +46,7 @@ export default function Admin({lang}) {
       setStatus(t.error)
     }
   }
+  if (data === undefined) return <p role="status">{t.loading}</p>
   if (data) return <Workspace {...data} lang={lang} t={t} api={api} logout={() => {setStatus(''); signOut(auth)}}/>
   return <div className="panel"><button onClick={login}>{t.login}</button><p role="status">{status}</p></div>
 }

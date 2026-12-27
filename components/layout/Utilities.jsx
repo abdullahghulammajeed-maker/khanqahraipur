@@ -47,7 +47,7 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
     </button>
     {menu==='theme' && <div className="float-panel mode-list">
       {['light','sepia','dark'].map(mode=><button key={mode} onClick={()=>select(mode)} aria-pressed={theme===mode}>
-        <DisplayIcon mode={mode}/>{t[mode]}{mode===theme && <span>âœ“</span>}
+        <DisplayIcon mode={mode}/>{t[mode]}
       </button>)}
     </div>}
     {playing && <div className="float-panel player-panel" hidden={menu!=='audio'}>
@@ -56,7 +56,7 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
         onLoadedMetadata={()=>{player.current.volume=Math.max(0,Math.min(1,Number(audio.volume ?? 45)/100))}}
         onError={()=>setFailed(true)}/>}
       {(!source || failed) && <p role="alert">{t.error}</p>}
-      {source?.id && <a href={'https://youtu.be/'+source.id} target="_blank" rel="noopener noreferrer">{t.open} â†—</a>}
+      {source?.id && <a href={'https://youtu.be/'+source.id} target="_blank" rel="noopener noreferrer">{t.open} ↗</a>}
     </div>}
   </>
 }

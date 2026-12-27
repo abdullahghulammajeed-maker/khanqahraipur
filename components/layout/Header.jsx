@@ -38,7 +38,7 @@ export default function Header({local, lang, brand, seal, audio}) {
       unsubscribe?.()
       window.removeEventListener('studio-session', refresh)
     }
-  }, [local, pathname])
+  }, [local])
   const area = useRef(null)
   const href = key => '/' + lang + (key === 'home' ? '' : '/' + key)
   const toggle = key => open(current => current === key ? '' : key)

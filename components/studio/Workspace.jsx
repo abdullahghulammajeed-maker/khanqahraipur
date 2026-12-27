@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { studioPages } from '../../lib/studio-pages.mjs'
 import { usePathname, useRouter } from 'next/navigation'
@@ -30,6 +30,15 @@ export default function Workspace({ lang, t, initial, api, logout, messages }) {
   const [busy, setBusy] = useState(false)
   const base = '/' + lang + '/studio'
   const tab = usePathname().split('/')[3] || 'dashboard'
+  useEffect(() => {
+    const current = document.querySelector('.studio-tabs [aria-current=page]')
+    if (current && current.parentElement.scrollWidth > current.parentElement.clientWidth) {
+      const strip = current.parentElement
+      const offset = current.getBoundingClientRect().left - strip.getBoundingClientRect().left
+      strip.scrollBy({left: offset + (current.offsetWidth - strip.clientWidth) / 2})
+    }
+  }, [tab])
+
   function setTab(next) {
     if (next !== tab) window.history.pushState(null, '', base + '/' + next)
   }
@@ -64,7 +73,7 @@ export default function Workspace({ lang, t, initial, api, logout, messages }) {
         }} />
     }
     if (tab === 'messages') return <Inbox api={api} t={t} run={run} onCount={setMessageCount}/>
-    if (tab === 'backup') return <Backup {...{items,info,t,api,run,busy,refresh}} say={setStatus}/>
+    if (tab === 'backup') return <Backup {...{lang,items,info,t,api,run,busy,refresh}} say={setStatus}/>
     if (tab === 'settings') return <Settings saveProfile={api.saveProfile} info={info} update={update} run={run} say={setStatus} t={t} busy={busy} />;
     if (tab !== 'edit') return <Tools lang={lang} tab={tab} onEntry={startEntry} switchTab={setTab} />;
     if (edit) return <EntryEditor upload={api.upload} edit={edit} lang={lang} t={t} run={run} say={setStatus} write={write} busy={busy} onCancel={() => setEditing(null)} />;
@@ -76,7 +85,12 @@ export default function Workspace({ lang, t, initial, api, logout, messages }) {
   return <div className="studio-layout">
     <nav className="studio-tabs" aria-label={t.studio}>
       {studioPages.map(k => <Link key={k} href={base + '/' + k}
-        aria-current={tab === k ? 'page' : undefined} onClick={() => setStatus('')}>
+        aria-current={tab === k ? 'page' : undefined} onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+          event.preventDefault()
+          setStatus('')
+          setTab(k)
+        }} prefetch={false}>
         {t[k]}
       </Link>)}
       <button onClick={logout}>{t.logout}</button>
