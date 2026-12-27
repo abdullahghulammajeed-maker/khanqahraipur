@@ -41,8 +41,7 @@ export default async function Layout({
     <head>
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous"/>
       <link rel="preconnect" href="https://fonts.googleapis.com"/>
-      <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" id="archive-fonts"/>
-      <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap"/></noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap"/>
       <link rel="icon" href="/seal-icon.webp"/>
       <script dangerouslySetInnerHTML={{__html:bootstrap}}/></head>
     <body id="top" suppressHydrationWarning>

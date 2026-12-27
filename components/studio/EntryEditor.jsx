@@ -1,7 +1,8 @@
+import Spinner from './Spinner'
 import { useState } from 'react'
 import { imageData } from './image'
 import { firstPage } from '../archive/pdfCache'
-import { languages, localized } from '../../lib/archive.mjs';
+import { languages, localized, sections } from '../../lib/archive.mjs';
 import { dir, names } from '../../lib/text';
 
 
@@ -14,8 +15,10 @@ export default function EntryEditor({
   write,
   upload,
   busy,
+  status,
   onCancel
 }) {
+  const [type, setType] = useState(edit.type || sections[0])
   const [preview,show] = useState(null)
   function previewEntry(event) {
     const form = new FormData(event.currentTarget.form)
@@ -27,6 +30,7 @@ export default function EntryEditor({
     run(async () => {
       const item = {
         ...edit,
+        type,
         id: edit.id || crypto.randomUUID(),
         pinned: f.has('pinned'),
         status: f.get('status'),
@@ -64,27 +68,37 @@ export default function EntryEditor({
     });
   }
   return <form className="panel" key={edit.id || edit.type} onSubmit={publish}>
-    <h2>{t[edit.type]}</h2>
+    <div className="bar editor-header">
+      <h2 id="editor-title">{edit.id ? t.edit : t.new}</h2>
+      <button type="button" className="outline" aria-label={t.close} disabled={busy} onClick={onCancel}>×</button>
+    </div>
+    <div className="editor-options">
+    <label>{t.section}
+      <select value={type} disabled={!!edit.id} onChange={event => setType(event.target.value)}>
+        {sections.map(key => <option key={key} value={key}>{t[key]}</option>)}
+      </select>
+    </label>
     <label>{t.status}
       <select name="status" defaultValue={edit.status || 'published'}>
         <option value="published">{t.published}</option><option value="draft">{t.draft}</option>
       </select>
     </label>
+    </div>
     <label><input name="pinned" type="checkbox" defaultChecked={edit.pinned}/> {t.pinned}</label>
     {edit.imageDataUrl && <label><img src={edit.imageDataUrl} width="100" alt=""/> <input name="clearImage" type="checkbox"/> {t.clear}</label>}
-    {edit.type==='books' && <label>{t.cover}<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"/></label>}
-    {languages.map(l => {
+    {type==='books' && <label>{t.cover}<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"/></label>}
+    {[lang, ...languages.filter(code => code !== lang)].map(l => {
       const data = edit[l] || (!languages.some(k => edit[k]?.title) && l === localized(edit, lang).lang ? localized(edit, lang) : {});
-      return <fieldset key={l} dir={dir(l)}>
-      <legend>{names[l]}</legend>
-      {['tag', 'title', 'excerpt', 'content'].map(k => <label key={k}>
+      return <details key={l} open={l === lang} dir={dir(l)}>
+      <summary>{names[l]}</summary>
+      {['title', 'content', 'excerpt', 'tag'].map(k => <label key={k}>
         {t[k]}
-        <textarea name={l + k} lang={l} rows={k === 'content' ? 6 : 1} defaultValue={data[k]} />
+        <textarea name={l + k} lang={l} rows={k === 'content' ? 6 : k === 'excerpt' ? 2 : 1} defaultValue={data[k]} />
       </label>)}
-    </fieldset>;
+    </details>;
     })}
     {['author', 'date'].map(k => <label key={k}>{t[k]}<input dir="auto" name={k} defaultValue={edit[k]} /></label>)}
-    {edit.type === 'trees' && <>
+    {type === 'trees' && <>
       <label>{t.root}<input name="root" required dir="auto" defaultValue={edit.root} /></label>
       <label>
         {t.paths}
@@ -96,8 +110,8 @@ export default function EntryEditor({
       </label>
     </>}
     <label>
-      {edit.type === 'books' ? 'PDF · 100 MB' : t.image + ' · 600 KB'}
-      <input name="file" type="file" required={edit.type === 'books' && !edit.chunks && !edit.file} accept={edit.type === 'books' ? 'application/pdf' : 'image/jpeg,image/webp,image/png'} />
+      {type === 'books' ? 'PDF · 100 MB' : t.image + ' · 600 KB'}
+      <input key={type} name="file" type="file" required={type === 'books' && !edit.chunks && !edit.file} accept={type === 'books' ? 'application/pdf' : 'image/jpeg,image/webp,image/png'} />
     </label>
     {preview && <div className="panel entry-preview">
       {preview.filter(p=>p.title).map(p=><div key={p.lang} lang={p.lang} dir={dir(p.lang)}>
@@ -105,10 +119,11 @@ export default function EntryEditor({
       </div>)}
       <button type="button" onClick={()=>show(null)}>{t.close}</button>
     </div>}
-    <div className="actions">
+    <div className="actions editor-actions">
+      <span role="status">{busy ? <Spinner t={t}/> : status}</span>
       <button type="button" className="outline" onClick={previewEntry}>{t.previewEntry}</button>
       <button disabled={busy}>{t.save}</button>
-      <button type="button" onClick={onCancel}>{t.cancel}</button>
+
     </div>
   </form>;
 }

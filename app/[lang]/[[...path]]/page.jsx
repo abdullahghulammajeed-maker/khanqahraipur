@@ -143,8 +143,8 @@ export default async function Page({
         <Shortcuts items={items} lang={lang} t={t} href={href}/>
         <Methodology t={t} href={href}/>
       </> : <>
-        <div className="crumb"><Link href={href('home')}>{t.home}</Link> / <Link href={href(type)}>{t[type]}</Link></div>
-        {!item && <h1 className="heading">{title}</h1>}
+        {type !== 'studio' && <div className="crumb"><Link href={href('home')}>{t.home}</Link> / <Link href={href(type)}>{t[type]}</Link></div>}
+        {!item && type !== 'studio' && <h1 className="heading">{title}</h1>}
         {content()}
         {item && <ContinueReading item={item} items={items} lang={lang} t={t}/>}
       </>}

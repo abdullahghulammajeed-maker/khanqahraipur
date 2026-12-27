@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 
-// The preview is always bound to loopback and never uses live Firebase data.
+// The preview is always bound to loopback and keeps writes on this computer.
 const server = spawn(process.execPath, [
   'node_modules/next/dist/bin/next', 'dev', '--webpack', '--hostname', '127.0.0.1',
   ...process.argv.slice(2).filter(arg => /^\d{4,5}$/.test(arg)).slice(0,1).flatMap(port => ['--port', port])

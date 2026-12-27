@@ -1,5 +1,6 @@
 'use client'
 
+import Spinner from './Spinner'
 import { useEffect, useState } from 'react'
 import { words } from '../../lib/text'
 import Workspace from './Workspace'
@@ -34,7 +35,7 @@ export default function LocalAdmin({ lang }) {
     api.loadArchive().then(setInitial).catch(() => {}).finally(() => setBusy(false))
   }, [])
 
-  if (busy && !initial) return <p role="status">{t.loading}</p>
+  if (busy && !initial) return <p role="status">{<Spinner t={t}/>}</p>
 
   async function signIn(event) {
     event.preventDefault()
@@ -60,7 +61,7 @@ export default function LocalAdmin({ lang }) {
   }
 
   return <>
-    <p>{t.local}</p>
+
     {initial ? <Workspace lang={lang} initial={initial} messages={initial.messages.length} api={api} logout={signOut}
       t={{ ...t, done: t.localSaved, publish: t.save }}/> :
       <form className="panel local-login" onSubmit={signIn}>
@@ -69,7 +70,7 @@ export default function LocalAdmin({ lang }) {
           <input name="email" type="password" dir="ltr" required maxLength={128} autoComplete="off"/>
         </label>
         {error && <p role="alert">{t.invalid}</p>}
-        <button disabled={busy}>{busy ? t.loading : t.signIn}</button>
+        <button disabled={busy}>{busy ? <Spinner t={t}/> : t.signIn}</button>
       </form>}
   </>
 }

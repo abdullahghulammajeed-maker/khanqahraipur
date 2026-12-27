@@ -1,5 +1,6 @@
 'use client'
 
+import Spinner from './Spinner'
 import {useEffect, useState} from 'react'
 import {getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, browserSessionPersistence, setPersistence} from 'firebase/auth'
 import {app} from '../../lib/database'
@@ -39,14 +40,14 @@ export default function Admin({lang}) {
 
   async function login() {
     try {
-      setStatus(t.loading)
+      setStatus(<Spinner t={t}/>)
       await setPersistence(auth, browserSessionPersistence)
       await signInWithPopup(auth, new GoogleAuthProvider())
     } catch {
       setStatus(t.error)
     }
   }
-  if (data === undefined) return <p role="status">{t.loading}</p>
-  if (data) return <Workspace {...data} lang={lang} t={t} api={api} logout={() => {setStatus(''); signOut(auth)}}/>
+  if (data === undefined) return <p role="status">{<Spinner t={t}/>}</p>
+  if (data) return <Workspace readOnly={process.env.NEXT_PUBLIC_STUDIO_ENABLED !== 'true'} {...data} lang={lang} t={t} api={api} logout={() => {setStatus(''); signOut(auth)}}/>
   return <div className="panel"><button onClick={login}>{t.login}</button><p role="status">{status}</p></div>
 }

@@ -24,7 +24,7 @@ export default function Header({local, lang, brand, seal, audio}) {
           body: JSON.stringify({action:'session'})
         })
         if (!disposed) setSignedIn(res.ok)
-      } else if (process.env.NEXT_PUBLIC_ARCHIVE_LIVE === 'true' && process.env.NEXT_PUBLIC_STUDIO_ENABLED === 'true') {
+      } else if (process.env.NEXT_PUBLIC_ARCHIVE_LIVE === 'true' && (process.env.NEXT_PUBLIC_STUDIO_ENABLED === 'true' || process.env.NODE_ENV === 'development')) {
         const {getAuth, onAuthStateChanged} = await import('firebase/auth')
         const {app} = await import('../../lib/database')
         if (!disposed) unsubscribe = onAuthStateChanged(getAuth(app), user => setSignedIn(!!user))
@@ -42,10 +42,6 @@ export default function Header({local, lang, brand, seal, audio}) {
   const area = useRef(null)
   const href = key => '/' + lang + (key === 'home' ? '' : '/' + key)
   const toggle = key => open(current => current === key ? '' : key)
-  useEffect(() => {
-    const fontLink = document.getElementById('archive-fonts')
-    if (fontLink) fontLink.rel = 'stylesheet'
-  }, [])
   useEffect(() => { open('') }, [pathname])
   useEffect(() => {
     function close(event) {

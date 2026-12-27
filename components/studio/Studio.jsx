@@ -11,7 +11,7 @@ export default function Studio({ lang, report, local }) {
   const t = words(lang)
   const live = process.env.NEXT_PUBLIC_ARCHIVE_LIVE === 'true'
   if (!live && local) return <LocalAdmin lang={lang} />
-  if (live && process.env.NEXT_PUBLIC_STUDIO_ENABLED === 'true') {
+  if (live && (process.env.NEXT_PUBLIC_STUDIO_ENABLED === 'true' || process.env.NODE_ENV === 'development')) {
     return <Admin lang={lang} />
   }
   return <>

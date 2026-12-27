@@ -4,7 +4,8 @@ import { names, words } from '../../lib/text'
 import { languages } from '../../lib/archive.mjs'
 import { reportCsv } from '../../lib/reports.mjs'
 
-export default function Dashboard({ report, lang, onAdd, messages, drafts, pinned, preview = false }) {
+
+export default function Dashboard({ report, lang, messages, drafts, pinned, preview = false }) {
   const t = words(lang)
   const format = new Intl.NumberFormat(lang)
   const fields = ['total', ...languages]
@@ -21,7 +22,10 @@ export default function Dashboard({ report, lang, onAdd, messages, drafts, pinne
   return <section className="dashboard">
     <div className="bar">
       <h2>{t.dashboard}</h2>
-      <button className="outline" onClick={downloadReport}>{t.reports} · CSV</button>
+      <div className="actions">
+
+        <button className="outline" onClick={downloadReport}>{t.reports} · CSV</button>
+      </div>
     </div>
     {preview && <p>{t.preview}</p>}
     <div className="metrics">
@@ -47,11 +51,5 @@ export default function Dashboard({ report, lang, onAdd, messages, drafts, pinne
         {fields.map(key => <td key={key}>{format.format(report[key])}</td>)}
       </tr></tfoot>
     </table>
-    {onAdd && <>
-      <h3>{t.new}</h3>
-      <div className="actions">
-        {report.rows.map(({type}) => <button key={type} onClick={() => onAdd(type)}>+ {t[type]}</button>)}
-      </div>
-    </>}
   </section>
 }

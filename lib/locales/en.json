@@ -76,6 +76,7 @@
   "languages": "Titles by language",
   "section": "Section",
   "explore": "Explore the archive",
+  "readOnly": "Read only",
   "preview": "Local preview",
   "messages": "Messages",
   "coverage": "A title can appear in more than one language.",

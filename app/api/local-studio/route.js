@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { active, allowedRequest, lifetime, login, logout } from '../../../lib/local-auth.mjs'
-import { localArchive, saveLocal, savePdf } from '../../../lib/local-archive.mjs'
+import { previewArchive } from '../../../lib/server'
+import { saveLocal, savePdf } from '../../../lib/local-archive.mjs'
 
 const cookie = 'raipur_local'
 const denied = () => NextResponse.json({}, { status: 403 })
@@ -25,7 +26,7 @@ export async function POST(request) {
       const session = await login(data)
       if (!session) return denied()
       logout(token)
-      const response = NextResponse.json(localArchive(true))
+      const response = NextResponse.json(await previewArchive(true))
       response.cookies.set(cookie, session, { httpOnly: true, sameSite: 'strict', path: '/api/local-studio', maxAge: lifetime })
       return response
     }
@@ -42,7 +43,7 @@ export async function POST(request) {
       revalidatePath('/', 'layout')
       revalidatePath('/search-index')
     }
-    return NextResponse.json(localArchive(true))
+    return NextResponse.json(await previewArchive(true))
   } catch {
     return NextResponse.json({}, { status: 400 })
   }

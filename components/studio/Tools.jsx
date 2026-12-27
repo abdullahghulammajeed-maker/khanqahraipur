@@ -1,5 +1,6 @@
 'use client';
 
+import Spinner from './Spinner'
 import { useState, useEffect, useRef } from 'react';
 import { imageData } from './image'
 import { drawCard } from './QuoteCanvas';
@@ -25,7 +26,7 @@ export default function Tools({
   async function recognize() {
     lock(true);
     try {
-      say(t.loading);
+      say(<Spinner t={t}/>);
       const result = await recognizeUrdu(file, say);
       set(result);
       say(result.trim() ? '' : t.none);

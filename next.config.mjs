@@ -1,4 +1,5 @@
 export default {
+ allowedDevOrigins: ['127.0.0.1', 'localhost'],
  devIndicators:false,
  experimental:{cpus:2},
  async redirects(){return ['/', '/index.html','/raipur.html'].map(source=>({source,destination:'/ar',permanent:false}))},
