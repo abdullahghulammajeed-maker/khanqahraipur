@@ -35,7 +35,7 @@ export default function LocalAdmin({ lang, children }) {
     request('session').then(session => session.signedIn ? api.loadArchive() : null).then(setInitial).catch(() => {}).finally(() => setBusy(false))
   }, [])
 
-  if (busy && !initial) return <p role="status">{<Spinner t={t}/>}</p>
+  if (busy && !initial) return <div className="studio-loading"><Spinner t={t}/></div>
 
   async function signIn(event) {
     event.preventDefault()

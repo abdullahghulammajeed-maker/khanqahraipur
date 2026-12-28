@@ -87,6 +87,8 @@
   "related": "Continue reading",
   "top": "Back to top",
   "local": "Local studio only. Changes stay on this computer.",
+  "adminEmail": "Admin email",
+  "accessCode": "Access code",
   "code": "Admin email or access code",
   "invalid": "Check the code or try again in a minute.",
   "quick": "Quick links",

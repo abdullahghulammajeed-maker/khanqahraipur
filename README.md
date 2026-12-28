@@ -34,6 +34,10 @@ The studio can export and merge JSON backups. Store PDFs separately. The import 
 4. Set SITE_URL to the public HTTPS origin and NEXT_PUBLIC_ARCHIVE_LIVE=true at build time. Leave NEXT_PUBLIC_STUDIO_ENABLED=false for read-only UI. Rebuild. Check all languages and the sitemap. A missing legacy document is valid. A permission error is not treated as an empty database.
 5. When ready, set NEXT_PUBLIC_STUDIO_ENABLED=true and rebuild. Sign in once at /ar/studio with the intended Google account. The first attempt creates an Authentication record but cannot publish. Check its UID and verified email in Authentication. On a trusted workstation with Application Default Credentials for this project, run `npm install --prefix ops` and `node ops/access.mjs grant UID EMAIL` with the actual values. Sign in again. To remove access use `node ops/access.mjs revoke UID EMAIL`. Existing ID tokens may persist until expiry. For urgent lockdown deny writes in deployed rules. The UI flags alone do not enforce access.
 
+### Production access code
+
+Enable Email/Password in Firebase Authentication. Use a verified account with a password provider and grant its UID the admin claim with the command above. Deploy both rules files. With both public feature flags enabled, Studio accepts the Firebase email and password. Set NEXT_PUBLIC_STUDIO_EMAIL to a public administrator email and rebuild to show only the access-code field. The code is the Firebase password, entered at sign-in. Keep passwords out of environment variables and source control. The development code hash is separate.
+
 ## Editorial workflow
 
 Choose a section and add or edit a record. Supply at least one translated title. Other languages use the available original. Publish only material intended for public reading. New records go to entries, settings to publication/profile. The original site_data/khanqah_raipur_main and pdf_chunks remain read-only. A deletion hides the entry using a marker. It does not erase underlying files or revoke existing download URLs. Purge files separately if needed. Public pages refresh on subsequent requests after the cache interval.

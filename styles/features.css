@@ -143,7 +143,7 @@ html .studio-tabs button:is(button) {
 }
 .studio-tabs button:hover { text-decoration: underline; }
 .studio-body { min-width: 0; }
-.studio-heading { margin-block: 1rem; }
+.studio-heading { margin: 0; padding-block: 1rem; }
 .studio-heading h1 { margin: 0; font-size: 1.6rem; }
 .entry-picker { width: min(95vw, 720px); margin: auto; overscroll-behavior: contain; }
 .entry-picker details { border-block-start: 1px solid var(--line); padding: .75rem 0; }
@@ -205,4 +205,25 @@ html .studio-tabs button:is(button) {
   .entry-picker { width: 100%; max-width: 100%; max-height: 94dvh; margin: auto 0 0; border-radius: 1rem 1rem 0 0; }
   .editor-actions { padding-bottom: max(.85rem, env(safe-area-inset-bottom)); }
   .entry-picker :is(select, textarea, input) { font-size: 1rem; }
+}
+.studio-loading, .studio-body p:has(> .studio-spinner:only-child) {
+  display: grid;
+  place-items: center;
+  min-height: 10rem;
+}
+.studio-loading { min-height: 55dvh; font-size: 1.5rem; }
+.studio-body > .dashboard, .studio-body > [role=status]:empty + .panel { margin-top: 0; }
+.studio-body .dashboard > .bar { padding-top: 0; }
+.studio-body .dashboard h2, .entry-manager h3 { margin: 0; }
+.entry-manager h3 { font-size: 1.15rem; overflow-wrap: anywhere; }
+.entry-manager .panel { padding: 1rem; margin: .75rem 0; }
+.entry-manager .actions { margin-top: .8rem; gap: .5rem; }
+.entry-manager button { min-height: 44px; }
+.entry-manager :is(button,input) { scroll-margin-top: 8rem; }
+@media(max-width: 800px) {
+  .bar.studio-heading { padding-block: .65rem; }
+  .studio-layout { gap: .75rem; }
+  .entry-manager .actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .entry-manager button { padding: .5rem; justify-content: center; overflow-wrap: anywhere; }
+  .entry-manager .actions button:first-child { grid-column: 1/-1; }
 }
