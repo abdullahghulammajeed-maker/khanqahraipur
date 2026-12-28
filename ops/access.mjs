@@ -8,7 +8,7 @@ const account=await auth.getUser(uid)
 if(account.email?.toLowerCase()!==email.toLowerCase())throw Error('Email mismatch')
 const claims={...account.customClaims}
 if(action==='grant'){
- if(account.disabled||!account.emailVerified||!account.providerData.some(p=>p.providerId==='google.com'))throw Error('Expected an active, verified Google account')
+ if(account.disabled||!account.emailVerified||!account.providerData.some(p=>['google.com','password'].includes(p.providerId)))throw Error('Expected an active, verified Google or password account')
  claims.admin=true
 }else delete claims.admin
 await auth.setCustomUserClaims(uid,claims)
