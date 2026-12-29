@@ -2,10 +2,11 @@
 
 import dynamic from 'next/dynamic'
 import { words } from '../../lib/text'
+import Spinner from './Spinner'
 import Dashboard from './Dashboard'
 
-const LocalAdmin = dynamic(() => import('./LocalAdmin'), { ssr: false })
-const Admin = dynamic(() => import('./Admin'), { ssr: false })
+const LocalAdmin = dynamic(() => import('./LocalAdmin'), { ssr: false, loading: () => <Spinner t={words('en')}/> })
+const Admin = dynamic(() => import('./Admin'), { ssr: false, loading: () => <Spinner t={words('en')}/> })
 
 export default function Studio({ lang, report, local }) {
   const t = words(lang)

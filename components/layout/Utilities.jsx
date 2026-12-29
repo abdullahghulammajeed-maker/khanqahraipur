@@ -1,6 +1,7 @@
 'use client'
 
 import {useState, useEffect, useRef} from 'react'
+import {createPortal} from 'react-dom'
 import {words} from '../../lib/text'
 import {audioSource} from '../../lib/media.mjs'
 
@@ -17,6 +18,7 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
   const [theme,setTheme] = useState('light')
   const [playing,setPlaying] = useState(false)
 
+  const [opened,setOpened] = useState(false)
   const [failed,setFailed] = useState(false)
   const player = useRef(null)
   const source = audioSource(audio.url)
@@ -29,14 +31,59 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
     try { localStorage.setItem('kr_theme_v8', value) } catch {}
     close()
   }
-  const label = playing ? t.stop : t.play
+  const volume = Math.max(0,Math.min(100,Number(audio.volume ?? 45)))
+  useEffect(() => {
+    if (!opened || !source?.id) return
+    let video
+    let cancelled = false
+    function initialize() {
+      if (cancelled || !player.current) return
+      video = new window.YT.Player(player.current, {
+        events: {
+          onReady: event => {
+            event.target.setVolume(volume)
+            event.target.playVideo()
+          },
+          onStateChange: event => setPlaying(event.data === 1),
+          onError: () => setFailed(true)
+        }
+      })
+    }
+    if (window.YT?.Player) initialize()
+    else {
+      window.onYouTubeIframeAPIReady = initialize
+      if (!document.getElementById('youtube-api')) {
+        const script = document.createElement('script')
+        script.id = 'youtube-api'
+        script.src = 'https://www.youtube.com/iframe_api'
+        script.onerror = () => {script.remove(); setFailed(true)}
+        document.head.append(script)
+      }
+    }
+    return () => {
+      cancelled = true
+      if (window.onYouTubeIframeAPIReady === initialize) delete window.onYouTubeIframeAPIReady
+      if (video?.getIframe?.()?.isConnected) video.stopVideo?.()
+    }
+  }, [opened,source?.id,volume])
+
+  function play() {
+    close()
+    setFailed(false)
+    if (source?.id) {
+      setPlaying(false)
+      setOpened(!opened)
+
+    } else if (source?.url) {
+      const element = player.current
+      element.volume = volume / 100
+      if (element.paused) element.play().catch(()=>setFailed(true))
+      else element.pause()
+    } else setFailed(true)
+  }
+  const label = playing || opened ? t.stop : t.play
   return <>
-    <button title={label} aria-label={label} aria-pressed={playing} onClick={()=>{
-      setPlaying(!playing)
-      setFailed(false)
-      if (playing) close()
-      else toggle('audio')
-    }}>
+    <button title={label} aria-label={label} aria-pressed={playing} onClick={play}>
       <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {playing ? <path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4"/> :
         <path d="M3 15v-3a9 9 0 1 1 18 0v3M3 13h3q2 0 2 2v4q0 2-2 2H5q-2 0-2-2ZM21 13h-3q-2 0-2 2v4q0 2 2 2h1q2 0 2-2Z"/>}
@@ -50,13 +97,14 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
         <DisplayIcon mode={mode}/>{t[mode]}
       </button>)}
     </div>}
-    {playing && <div className="float-panel player-panel" hidden={menu!=='audio'}>
-      {source?.id && <iframe title={t.play} src={'https://www.youtube-nocookie.com/embed/'+source.id+'?autoplay=1&playsinline=1'+(audio.loop===false?'':'&loop=1&playlist='+source.id)} allow="autoplay; encrypted-media" referrerPolicy="strict-origin-when-cross-origin"/>}
-      {source?.url && <audio key={source.url} controls autoPlay ref={player} loop={audio.loop!==false} src={source.url}
-        onLoadedMetadata={()=>{player.current.volume=Math.max(0,Math.min(1,Number(audio.volume ?? 45)/100))}}
-        onError={()=>setFailed(true)}/>}
-      {(!source || failed) && <p role="alert">{t.error}</p>}
-      {source?.id && <a href={'https://youtu.be/'+source.id} target="_blank" rel="noopener noreferrer">{t.open} ↗</a>}
-    </div>}
+    {source?.url && <audio key={source.url} ref={player} preload="none" loop={audio.loop!==false}
+      src={source.url} onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
+      onEnded={()=>setPlaying(false)} onError={()=>{setPlaying(false);setFailed(true)}}/>}
+    {opened && source?.id && createPortal(
+      <iframe ref={player} title={t.play} allow="autoplay; encrypted-media" referrerPolicy="strict-origin-when-cross-origin"
+        src={'https://www.youtube-nocookie.com/embed/'+source.id+'?enablejsapi=1&autoplay=1&playsinline=1&origin='+encodeURIComponent(location.origin)+(audio.loop===false?'':'&loop=1&playlist='+source.id)}/>,
+      document.getElementById('archive-player')
+    )}
+    {failed && <span role="alert">{t.error}</span>}
   </>
 }

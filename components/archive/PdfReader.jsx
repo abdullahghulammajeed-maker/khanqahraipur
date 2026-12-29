@@ -1,5 +1,6 @@
 'use client';
 
+import Spinner from '../studio/Spinner'
 import { useEffect, useState, useRef } from 'react';
 import { words } from '../../lib/text';
 import config from '../../lib/config.json';
@@ -148,7 +149,7 @@ export default function Pdf({
         {zoom * 100}%<button disabled={zoom >= 2.5} onClick={() => setZoom(zoom + .25)}>+</button>
       </>}
     </div>
-    {error ? <p role="alert">{t.error}</p> : !pdf && <p>{t.loading}</p>}
+    {error ? <p role="alert">{t.error}</p> : !pdf && <p>{<Spinner t={t}/>}</p>}
     <div ref={box} className="pdf" dir="ltr">
       <canvas ref={canvas} aria-label={t.page + ' ' + page} />
     </div>

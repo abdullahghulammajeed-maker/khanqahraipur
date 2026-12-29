@@ -1,5 +1,6 @@
 'use client'
 
+import Spinner from '../studio/Spinner'
 import { useState } from 'react'
 import { words } from '../../lib/text'
 import { contactLinks } from '../../lib/media.mjs'
@@ -43,7 +44,7 @@ export default function Contact({lang, contact, local, live}) {
       <label>{t.reply}<input dir="auto" required name="contact" maxLength="200"/></label>
       <label>{t.subject}<input dir="auto" required name="subject" maxLength="200"/></label>
       <label>{t.message}<textarea dir="auto" required name="body" maxLength="4000" rows="5"/></label>
-      <button disabled={busy || (!local && !live)}>{busy ? t.loading : t.send}</button>
+      <button disabled={busy || (!local && !live)}>{busy ? <Spinner t={t}/> : t.send}</button>
       <p role="status">{status}</p>
     </form>
   </div>

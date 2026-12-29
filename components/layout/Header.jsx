@@ -47,6 +47,13 @@ export default function Header({local, lang, brand, seal, audio}) {
     }
   }, [local])
   const area = useRef(null)
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--mast-height', area.current.offsetHeight + 'px')
+    })
+    observer.observe(area.current)
+    return () => observer.disconnect()
+  }, [])
   const href = key => '/' + lang + (key === 'home' ? '' : '/' + key)
   const toggle = key => open(current => current === key ? '' : key)
   useEffect(() => { open('') }, [pathname])
@@ -97,5 +104,6 @@ export default function Header({local, lang, brand, seal, audio}) {
         <Link className="session-link" href={href('studio')}>{signedIn ? t.studio : t.signIn}</Link>
       </div>}
     </div>
+    <div id="archive-player"/>
   </header>
 }

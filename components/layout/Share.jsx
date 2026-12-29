@@ -39,10 +39,10 @@ export default function Share({ lang, title, text = '', image, home = false, pat
   }
 
   return <>
-    <button className="share-trigger" onClick={open}>
+    <button className="share-trigger" aria-label={t.share} title={t.share} onClick={open}>
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
         <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M9 11l6-5M9 13l6 5"/>
-      </svg>{t.share}
+      </svg><span>{t.share}</span>
     </button>
     <dialog ref={dialog} aria-label={t.share} className="share-sheet">
       <div className="panel">

@@ -53,8 +53,11 @@ export default function Admin({lang, local}) {
       } else {
         await signInWithPopup(auth, new GoogleAuthProvider())
       }
-    } catch {
-      setStatus(credentials ? t.invalid : t.error)
+    } catch (error) {
+      const credentialErrors = ['auth/invalid-credential','auth/invalid-email','auth/wrong-password','auth/user-not-found']
+      if (credentials && credentialErrors.includes(error.code)) setStatus(t.firebasePassword)
+      else if (error.code === 'auth/operation-not-allowed') setStatus(t.providerDisabled)
+      else setStatus(error.code?.startsWith('auth/') ? t.error + ' (' + error.code + ')' : t.error)
     } finally {
       setPending(false)
     }

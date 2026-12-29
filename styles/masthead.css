@@ -1,6 +1,9 @@
-.masthead { background: var(--surface,#fffefa); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+.masthead { background: var(--surface,#fffefa); border-bottom:1px solid var(--line); position:fixed; inset:0 0 auto; z-index:20; }
 html { scroll-padding-top: 90px; }
-body:has(article#reading) .masthead { position: relative; }
+body { padding-top: var(--mast-height, 79px); }
+.reading-controls, .toolbar { top: var(--mast-height, 79px); }
+#archive-player iframe { display:block; width:min(100%, 360px); aspect-ratio:16/9; min-height:200px; border:0; margin:auto; }
+#archive-player:has(iframe) { background:var(--surface, #fffefa); }
 @media(min-width: 851px) and (min-height: 740px) {
   .journal .highlight { position: sticky; top: 104px; }
 }
@@ -78,10 +81,6 @@ body:has(article#reading) .masthead { position: relative; }
 .float-panel > button span { margin-inline-start:auto; }
 .float-panel a:not(.session-link):hover { background:var(--lavender); }
 .lang-panel,.mode-list { width:190px; }
-.player-panel { width:min(380px,100%); padding:1rem; }
-.player-panel iframe,.player-panel audio { width:100%; border:0; border-radius:10px; }
-.player-panel iframe { aspect-ratio:16/9; min-height:200px; }
-.player-panel label { font-size:1rem; }
 .menu-primary,.site-menu .session-link,.menu-languages { display:none; }
 @media(max-width: 1090px) {
   .mast-row nav { display:none; }

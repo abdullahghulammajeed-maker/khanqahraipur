@@ -120,7 +120,7 @@ export default function Workspace({ readOnly = false, lang, t, initial, api, log
       <button onClick={logout}>{t.logout}</button>
     </nav>
     <div className="studio-body" key={tab === 'quote' ? 'ocr' : tab}>
-      <p role="status">{busy ? <Spinner t={t}/> : status}</p>
+      <p role="status">{edit ? null : busy ? <Spinner t={t}/> : status}</p>
       {panel()}
     </div>
     </div>

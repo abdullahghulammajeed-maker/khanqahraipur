@@ -41,6 +41,13 @@ footer::before {
 
 @media(max-width: 500px) {
   .footer-columns { grid-template-columns: 1fr 1fr; }
-  .footer-columns section:last-child { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; }
-  .footer-columns section:last-child h2 { margin: 0; }
+  .footer-columns section:last-child {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    justify-content: flex-end;
+  }
+  .footer-columns section:last-child h2 { margin: 0; margin-inline-end: auto; }
 }

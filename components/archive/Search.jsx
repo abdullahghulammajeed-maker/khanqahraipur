@@ -1,5 +1,6 @@
 'use client';
 
+import Spinner from '../studio/Spinner'
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { words } from '../../lib/text';
@@ -20,7 +21,7 @@ function Results({
   const results = items && items.filter(i => bookmarks ? ids.includes(i.id) : normalize(query).split(/\s+/).every(q => i.text.includes(q)));
   return <>
     {!bookmarks && <input type="search" autoFocus aria-label={t.search} dir="auto" placeholder={t.placeholder} value={query} onChange={e => set(e.target.value)} />}
-    {!results ? <p>{items === false ? t.error : t.loading}</p> : results.length ? results.map(i => <Link key={i.id} className="result" href={'/' + lang + '/' + i.type + '/' + i.id}>
+    {!results ? <p>{items === false ? t.error : <Spinner t={t}/>}</p> : results.length ? results.map(i => <Link key={i.id} className="result" href={'/' + lang + '/' + i.type + '/' + i.id}>
       <small>{t[i.type]}</small> <bdi>{i.titles[lang]}</bdi>
     </Link>) : <p>{t.none}</p>}
   </>;
