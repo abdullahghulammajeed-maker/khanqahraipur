@@ -6,6 +6,7 @@ import {useEffect, useState, useRef} from 'react'
 import {names, words} from '../../lib/text'
 import {Search} from '../archive/Search'
 import Share from './Share'
+import { browserSession } from '../../lib/browser-studio'
 import Utilities from './Utilities'
 
 export default function Header({local, lang, brand, seal, audio}) {
@@ -13,6 +14,17 @@ export default function Header({local, lang, brand, seal, audio}) {
   const section = pathname.split('/')[2] || 'home'
   const t = words(lang)
   const [menu, open] = useState('')
+  const [browserActive, setBrowserActive] = useState(false)
+  useEffect(() => {
+    const sync = () => setBrowserActive(browserSession())
+    sync()
+    window.addEventListener('browser-studio', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('browser-studio', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
   const [signedIn, setSignedIn] = useState(false)
   useEffect(() => {
     let disposed = false
@@ -88,7 +100,7 @@ export default function Header({local, lang, brand, seal, audio}) {
         <button className="language-toggle" aria-expanded={menu==='language'} onClick={()=>toggle('language')}>
           {names[lang]} <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="currentColor" strokeWidth="1.5" fill="none"/></svg>
         </button>
-        <Link className="session-link" href={href('studio')} prefetch={false}>{signedIn ? t.studio : t.signIn}</Link>
+        <Link className="session-link" href={href('studio')} prefetch={false}>{signedIn || browserActive ? t.studio : t.signIn}</Link>
         <button aria-label={t.menu} title={t.menu} aria-expanded={menu==='links'} onClick={()=>toggle('links')}>
           <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinecap="round">
             <path d={menu==='links'?'M5 5l14 14M19 5L5 19':'M3 5h18M3 12h18M3 19h18'}/>
@@ -101,9 +113,8 @@ export default function Header({local, lang, brand, seal, audio}) {
         <div className="menu-primary">{primary.map(link)}</div>
         {more.map(link)}
         <Share lang={lang} title={brand} home/>
-        <Link className="session-link" href={href('studio')}>{signedIn ? t.studio : t.signIn}</Link>
+        <Link className="session-link" href={href('studio')}>{signedIn || browserActive ? t.studio : t.signIn}</Link>
       </div>}
     </div>
-    <div id="archive-player"/>
   </header>
 }

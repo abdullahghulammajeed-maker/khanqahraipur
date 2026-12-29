@@ -30,7 +30,7 @@ export default function Workspace({ readOnly = false, lang, t, initial, api, log
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
   const base = '/' + lang + '/studio'
-  const pages = readOnly ? ['dashboard', 'edit', 'messages'] : studioPages
+  const pages = readOnly ? ['dashboard', 'edit', 'messages'] : studioPages.filter(page => !api.browserOnly || page !== 'messages')
   const requested = usePathname().split('/')[3]
   const tab = pages.includes(requested) ? requested : 'dashboard'
   const navigation = useRef(null)

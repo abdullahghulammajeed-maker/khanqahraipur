@@ -1,7 +1,6 @@
 'use client'
 
 import {useState, useEffect, useRef} from 'react'
-import {createPortal} from 'react-dom'
 import {words} from '../../lib/text'
 import {audioSource} from '../../lib/media.mjs'
 
@@ -44,7 +43,10 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
             event.target.setVolume(volume)
             event.target.playVideo()
           },
-          onStateChange: event => setPlaying(event.data === 1),
+          onStateChange: event => {
+            setPlaying(event.data === 1)
+            if (event.data === 0 && audio.loop === false) setOpened(false)
+          },
           onError: () => setFailed(true)
         }
       })
@@ -65,7 +67,7 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
       if (window.onYouTubeIframeAPIReady === initialize) delete window.onYouTubeIframeAPIReady
       if (video?.getIframe?.()?.isConnected) video.stopVideo?.()
     }
-  }, [opened,source?.id,volume])
+  }, [opened,source?.id,volume,audio.loop])
 
   function play() {
     close()
@@ -100,11 +102,10 @@ export default function Utilities({lang, audio, menu, toggle, close}) {
     {source?.url && <audio key={source.url} ref={player} preload="none" loop={audio.loop!==false}
       src={source.url} onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
       onEnded={()=>setPlaying(false)} onError={()=>{setPlaying(false);setFailed(true)}}/>}
-    {opened && source?.id && createPortal(
-      <iframe ref={player} title={t.play} allow="autoplay; encrypted-media" referrerPolicy="strict-origin-when-cross-origin"
-        src={'https://www.youtube-nocookie.com/embed/'+source.id+'?enablejsapi=1&autoplay=1&playsinline=1&origin='+encodeURIComponent(location.origin)+(audio.loop===false?'':'&loop=1&playlist='+source.id)}/>,
-      document.getElementById('archive-player')
-    )}
+    {opened && source?.id && <div className="ambient-audio" aria-hidden="true">
+      <iframe tabIndex={-1} ref={player} title={t.play} allow="autoplay; encrypted-media" referrerPolicy="strict-origin-when-cross-origin"
+        src={'https://www.youtube-nocookie.com/embed/'+source.id+'?enablejsapi=1&autoplay=1&playsinline=1&origin='+encodeURIComponent(location.origin)+(audio.loop===false?'':'&loop=1&playlist='+source.id)}/>
+    </div>}
     {failed && <span role="alert">{t.error}</span>}
   </>
 }

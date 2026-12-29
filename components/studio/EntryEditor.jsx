@@ -109,10 +109,10 @@ export default function EntryEditor({
         <textarea name="layers" dir="auto" rows={5} defaultValue={edit.layers?.map(l => l.join(', ')).join('\n')} />
       </label>
     </>}
-    <label>
+    {(upload || type !== 'books') && <label>
       {type === 'books' ? 'PDF · 100 MB' : t.image + ' · 600 KB'}
       <input key={type} name="file" type="file" required={type === 'books' && !edit.chunks && !edit.file} accept={type === 'books' ? 'application/pdf' : 'image/jpeg,image/webp,image/png'} />
-    </label>
+    </label>}
     {preview && <div className="panel entry-preview">
       {preview.filter(p=>p.title).map(p=><div key={p.lang} lang={p.lang} dir={dir(p.lang)}>
         <h2>{p.title}</h2><p>{p.excerpt}</p><p>{p.content}</p><small>{p.content.length} {t.characters}</small>

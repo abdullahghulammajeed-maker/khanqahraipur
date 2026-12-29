@@ -1,5 +1,6 @@
 'use client'
 
+import {browserSession, setBrowserSession, browserCode, browserWorkspace} from '../../lib/browser-studio'
 import Spinner from './Spinner'
 import {useEffect, useState} from 'react'
 import {getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged, browserSessionPersistence, setPersistence} from 'firebase/auth'
@@ -18,8 +19,20 @@ export default function Admin({lang, local}) {
   const [data, setData] = useState(undefined)
   const [status, setStatus] = useState('')
 
+  const [browser, setBrowser] = useState(null)
+  async function openBrowser() {
+    const workspace = browserWorkspace(await loadArchive(false))
+    const initial = workspace.loadArchive()
+    setBrowserSession(true)
+    setBrowser({api:workspace, initial})
+    setStatus('')
+  }
+
   useEffect(() => onAuthStateChanged(auth, async user => {
     if (!user) {
+      if (browserSession()) {
+        try { await openBrowser() } catch { setStatus(t.error) }
+      }
       setData(null)
       return
     }
@@ -47,6 +60,10 @@ export default function Admin({lang, local}) {
     setPending(true)
     try {
       setStatus(<Spinner t={t}/>)
+      if (credentials && await browserCode(credentials.code)) {
+        await openBrowser()
+        return
+      }
       await setPersistence(auth, browserSessionPersistence)
       if (credentials) {
         await signInWithEmailAndPassword(auth, credentials.email, credentials.code)
@@ -64,6 +81,11 @@ export default function Admin({lang, local}) {
   }
   if (data === undefined) return <div className="studio-loading"><Spinner t={t}/></div>
   if (data) return <Workspace readOnly={process.env.NEXT_PUBLIC_STUDIO_ENABLED !== 'true'} {...data} lang={lang} t={t} api={api} logout={() => {setStatus(''); signOut(auth)}}/>
+  if (browser) return <>
+    <p role="status">{t.browserOnly}</p>
+    <Workspace {...browser} lang={lang} t={{...t, done:t.localSaved, publish:t.save}}
+      logout={() => {setBrowserSession(false); setBrowser(null)}}/>
+  </>
   const signIn = <div className="panel local-login">
     <form onSubmit={event => {
       event.preventDefault()
@@ -72,7 +94,7 @@ export default function Admin({lang, local}) {
     }}>
       <h2>{t.signIn}</h2>
       {adminEmail ? <input type="hidden" name="email" value={adminEmail} autoComplete="username"/> :
-        <label>{t.adminEmail}<input name="email" type="email" dir="ltr" required autoComplete="username"/></label>}
+        <label>{t.adminEmail}<input name="email" type="email" dir="ltr" autoComplete="username"/></label>}
       <label>{t.accessCode}<input type="password" name="code" required dir="ltr" autoComplete="current-password"/></label>
       <div className="actions">
         <button disabled={pending}>{t.signIn}</button>
